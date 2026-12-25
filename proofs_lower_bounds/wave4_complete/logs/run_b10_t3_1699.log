@@ -1,0 +1,16 @@
+=== Fast Exact 24-Thread b=10, t=3, max|E|<=5, r2<=8 Prover ===
+Threshold: P/Q = 1699 / 1000 = 1.699000
+  [TASK Star_1   ] cand=345 jobs=  728 | nodes= 2075332 pfast=     0 pdual= 1011411 fb=    0 surv=    0 | 2.106s
+  [TASK Star_m4  ] cand=334 jobs= 1502 | nodes=  376445 pfast=     0 pdual=  210702 fb=    0 surv=    0 | 0.742s
+  [TASK Star_m3  ] cand=367 jobs= 3952 | nodes=10825242 pfast=     0 pdual= 7978158 fb=    0 surv=    0 | 12.123s
+  [TASK Star_m2  ] cand=384 jobs= 3538 | nodes= 2684340 pfast=     0 pdual= 1956367 fb=    0 surv=    0 | 3.740s
+  [TASK NS_m4    ] cand=319 jobs= 1159 | nodes=   34002 pfast=     0 pdual=   20269 fb=    0 surv=    0 | 0.298s
+  [TASK NS_m3_a  ] cand=337 jobs= 2171 | nodes=  618707 pfast=     0 pdual=  460799 fb=    0 surv=    0 | 1.065s
+  [TASK NS_m3_b  ] cand=324 jobs= 1963 | nodes=  668785 pfast=     0 pdual=  499238 fb=    0 surv=    0 | 1.156s
+  [TASK NS_m3_c  ] cand=349 jobs= 2781 | nodes= 3767513 pfast=     0 pdual= 2848712 fb=    0 surv=    0 | 4.561s
+  [TASK NS_m2_a  ] cand=335 jobs=  232 | nodes=    5178 pfast=     0 pdual=    3518 fb=    0 surv=    0 | 0.048s
+  [TASK NS_m2_b  ] cand=426 jobs= 4261 | nodes=  512013 pfast=     0 pdual=  379399 fb=    0 surv=    0 | 1.530s
+  [TASK NS_m2_c  ] cand=347 jobs= 1243 | nodes=   65128 pfast=     0 pdual=   48277 fb=    0 surv=    0 | 0.349s
+  [TASK NS_m2_d  ] cand=411 jobs= 5011 | nodes= 2297579 pfast=     0 pdual= 1768649 fb=    0 surv=    0 | 3.718s
+  [TASK NS_m2_e  ] cand=405 jobs= 4249 | nodes= 1124469 pfast=     0 pdual=  884708 fb=    0 surv=    0 | 2.356s
+=== DONE in 33.791s | TOTAL nodes=25054733 pfast=0 pdual=18070207 fb=0 survivors=0 ===

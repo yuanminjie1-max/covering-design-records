@@ -1,0 +1,21 @@
+=== Fast Exact 24-Thread b=12, t=3, max|E|<=6, r2<=10 Prover ===
+Threshold: P/Q = 1900 / 1000 = 1.900000
+  [TASK m5_a  ] cand=1460 jobs=    0 | nodes=       1 pfast=     1 pdual=       0 fb=    0 surv=    0 | 0.002s
+  [TASK m4_a  ] cand=1473 jobs=    0 | nodes=      50 pfast=    13 pdual=      30 fb=    0 surv=    0 | 0.002s
+  [TASK m4_b  ] cand=1457 jobs=   46 | nodes=     355 pfast=     0 pdual=     254 fb=    0 surv=    0 | 0.002s
+  [TASK m4_c  ] cand=1499 jobs=   88 | nodes=     717 pfast=     6 pdual=     522 fb=    0 surv=    0 | 0.003s
+  [TASK m3_a  ] cand=1686 jobs=    0 | nodes=       1 pfast=     0 pdual=       1 fb=    0 surv=    0 | 0.001s
+  [TASK m3_b  ] cand=1630 jobs= 1988 | nodes=  134550 pfast=     0 pdual=   88434 fb=    0 surv=    0 | 1.577s
+  [TASK m3_c  ] cand=1731 jobs= 3163 | nodes=  363431 pfast=     0 pdual=  248122 fb=    0 surv=    0 | 3.198s
+  [TASK m3_d  ] cand=1551 jobs= 1597 | nodes=   71145 pfast=     0 pdual=   46785 fb=    0 surv=    0 | 0.982s
+  [TASK m3_e  ] cand=1614 jobs= 2226 | nodes=  124987 pfast=     0 pdual=   83746 fb=    0 surv=    0 | 1.456s
+  [TASK m3_f  ] cand=1688 jobs= 2722 | nodes=  443264 pfast=     0 pdual=  299391 fb=    0 surv=    0 | 2.986s
+  [TASK m3_g  ] cand=1677 jobs= 2671 | nodes=  254521 pfast=     0 pdual=  171802 fb=    0 surv=    0 | 2.221s
+  [TASK m2_a  ] cand=1605 jobs= 1717 | nodes=   43494 pfast=     0 pdual=   35429 fb=    0 surv=    0 | 1.075s
+  [TASK m2_b  ] cand=1911 jobs=13969 | nodes=10882995 pfast=     0 pdual= 8972003 fb=    0 surv=    0 | 35.235s
+  [TASK m2_c  ] cand=1907 jobs=14066 | nodes= 9267662 pfast=     0 pdual= 7643545 fb=    0 surv=    0 | 31.593s
+  [TASK m2_d  ] cand=1563 jobs= 3652 | nodes=  308655 pfast=     0 pdual=  244232 fb=    0 surv=    0 | 3.091s
+  [TASK m2_e  ] cand=1804 jobs= 9801 | nodes= 9015740 pfast=     0 pdual= 7212344 fb=    0 surv=    0 | 29.602s
+  [TASK m2_f  ] cand=1653 jobs= 7534 | nodes= 1878781 pfast=     0 pdual= 1468259 fb=    0 surv=    0 | 9.704s
+  [TASK m2_g  ] cand=1790 jobs= 8070 | nodes= 3459596 pfast=     0 pdual= 2790424 fb=    0 surv=    0 | 14.052s
+=== DONE in 136.786s | TOTAL nodes=36249945 pfast=20 pdual=29305323 fb=0 survivors=0 ===
