@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you reference or verify these covering design lower-bound proofs or upper bounds, please cite this dataset."
-title: "Covering Design Exact Lower-Bound Proofs (Waves 2–3: 93 New Lower Bounds, 20 New Exact Covering Numbers Across t = 3..8, 6 Infinite Families) and 29 Upper-Bound World Records (-224 Blocks)"
+title: "Covering Design Lower-Bound Proofs (Waves 2–4: 219 New Lower Bounds, 42 New Exact Covering Numbers Across t = 3..8, Infinite Exact Families) and 29 Upper-Bound World Records (-224 Blocks)"
 type: dataset
 authors:
   - family-names: "Yuan"
     given-names: "Minjie"
     alias: "yuanminjie1-max"
-version: "2.0.0"
-doi: "10.5281/zenodo.25445448"
+version: "3.0.0"
+doi: "10.5281/zenodo.25408531"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25408531"
@@ -30,7 +30,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25408532"
     description: "Version v1.0.0 Zenodo archive (6 records, -14 blocks)"
-date-released: "2026-12-20"
+date-released: "2026-12-25"
 license: MIT
 repository-code: "https://github.com/yuanminjie1-max/covering-design-records"
 keywords:
