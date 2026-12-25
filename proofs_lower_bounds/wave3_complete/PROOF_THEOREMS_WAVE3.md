@@ -66,7 +66,7 @@ In both subcases, $`\mathrm{LP} \le (2b-6)/(2b-10)`$ holds universally: for $`b 
 > **Theorem W3-1.** Let $`v > k \ge 3`$ satisfy $`C(v-1, k-1, 2) \ge 5`$ and $`v/k > 1651/1000`$. Then $`C(v, k, 3) \ge 10`$. In particular:
 > - **Infinite Families**: $`C(5n+2, 3n+1, 3) \ge 10`$ and $`C(5n, 3n, 3) \ge 10`$ for all $`n \ge 2`$.
 > - **Net-New LJCR Records (16 cells across $`t = 3\dots 8`$):** $`C(22, 13, 3) \ge 10`$, $`C(32, 19, 3) \ge 10`$, $`C(37, 22, 3) \ge 10`$, plus 13 Schönheim cascades across $`t = 4, 5, 6, 7, 8`$ (strictly beyond the 12 $`t=3`$ exact values of `arXiv:2610.31696`, all 12 of which are independently re-proved in $`< 0.9\text{s}`$).
-> - **Sharp Positive Control**: $`C(41, 25, 3) = 9`$ ($`v/k = 41/25 = 1.640000`$, exact LP ceiling of $`b=9, t=3, \max |E| \le 4`$, double-verified in `positive_controls/positive_control_C_41_25_3_b9.txt`).
+> - **Positive Control**: $`C(41, 25, 3) = 9`$ ($`v/k = 41/25 = 1.640000`$, within $`0.011`$ of the certified upper bound $`1651/1000`$, double-verified in `positive_controls/positive_control_C_41_25_3_b9.txt`).
 
 **Proof.**
 1. **Self-Contained Sublemma W3-1.1 ($`C(v', k', 2) \ge 5`$ whenever $`v'/k' > 5/3`$):** At $`b' = 4, t' = 2`$, $`r_1' \le 4 - \lceil (v'-1)/(k'-1) \rceil \le 2`$ (pairs only) and $`r_2' \le 3`$ forces $`\nu(G_4) \le 1`$. By Tutte–Berge on $`n=4, \nu \le 1`$, the only two maximal graphs are $`\mathrm{Star}(0)`$ ($`\mathrm{LP} = 3/2`$) and $`K_3 + K_1`$ ($`\mathrm{LP} = 5/3`$). Hence $`v'/k' > 5/3 \implies C(v', k', 2) \ge 5`$. For $`(v, k) = (5n+2, 3n+1)`$ ($`n \ge 2`$), $`(v-1)/(k-1) = (5n+1)/(3n) > 5/3`$, so $`d_1 \ge 5`$ holds universally.
@@ -84,7 +84,7 @@ In both subcases, $`\mathrm{LP} \le (2b-6)/(2b-10)`$ holds universally: for $`b 
 ## Theorem W3-2 ($`C(31, 21, 4) \ge 11`$): Pure 10-Line Algebraic Proof
 
 > **Theorem W3-2.** $`C(31, 21, 4) \ge 11`$, yielding **5 net-new world records** ($`C(31,21,4):10\to 11`$, $`C(32,22,5):15\to 16`$, $`C(33,23,6):22\to 23`$, $`C(34,24,7):32\to 33`$, $`C(35,25,8):45\to 47`$).
-> - **Sharp Positive Control**: $`C(13, 9, 4) = 10`$ ($`13/9 = 1.4444`$, $`\text{Fano-comp} + K_3`$, double-verified in `positive_controls/positive_control_C_13_9_4_b10.txt`).
+> - **Positive Control**: $`C(13, 9, 4) = 10`$ ($`13/9 = 1.4444`$, $`\text{Fano-comp} + K_3`$, double-verified in `positive_controls/positive_control_C_13_9_4_b10.txt`).
 
 **Proof.** Assume $`C(31, 21, 4) \le 10`$ ($`v = 31, k = 21, \deg = 10`$). Pure Schönheim gives $`d_1 = L(30,20,3) = 6`$, $`d_2 = L(29,19,2) = 4`$, $`d_3 = L(28,18,1) = 2`$, so $`r_1 \le 4`$, $`r_2 \le 6`$, $`r_3 \le 8`$, $`r_4 \le 9`$.
 1. **Zero 4-sets ($`\max |E| \le 3`$):** $`\mathrm{LP} \le 10/7 = 1.4286 < 31/21 = 1.4762`$. Contradiction.
@@ -108,7 +108,7 @@ Hence $`E_1`$ has multiplicity 1, and the remaining 30 points split into 15 pair
 
 **Proof.** Assume $`C(33, 25, 5) \le 11`$ ($`v = 33, k = 25, \deg = 8`$).
 1. **Self-Contained Union Bounds**: Pure Schönheim gives $`d_1 = L(32,24,4) = 7`$, $`d_3 = L(30,22,2) = 3`$, $`d_4 = L(29,21,1) = 2`$. For $`d_2 = C(31,23,3)`$: at $`b' = 4, t' = 3`$, $`L(30,22,2) = 3 \implies \max |E'| \le 1 \implies \mathrm{LP} \le 4/3 < 31/23`$, so $`d_2 \ge 5`$. Hence $`r_1 \le 4`$, $`r_2 \le 6`$, $`r_3 \le 8`$, $`r_4 \le 9`$, $`r_5 \le 10`$.
-2. **Case 1 (Zero 4-sets, $`\max |E| \le 3`$):** The union bounds $`r_1 \le 3, r_2 \le 6, r_3 \le 8, r_4 \le 9, r_5 \le 10`$ match `src/prove_b11_t5_exact.cpp` verbatim. At $`P/Q = 1318/1000 < 33/25 = 1.3200`$, `logs/run_b11_t5_1318.log` certifies **exact 15 survivor families** (`survivors/surv_b11_t5_1318.txt`, `fb = 0`). Independent exact rational duals and HiGHS LP/MILP audit (`verify_all_wave3.py` Check 3) verify that all 15 families satisfy $`\max \mathrm{LP} = 1.311688 < 67/51 < 25/19 < 33/25`$ and $`\max \mathrm{MILP}(k=25) = 32 < 33`$. Contradiction.
+2. **Case 1 (Zero 4-sets, $`\max |E| \le 3`$):** The union bounds $`r_1 \le 3, r_2 \le 6, r_3 \le 8, r_4 \le 9, r_5 \le 10`$ match `src/prove_b11_t5_exact.cpp` verbatim. At $`P/Q = 1318/1000 < 33/25 = 1.3200`$, `logs/run_b11_t5_1318.log` certifies **exact 15 survivor families** (`survivors/surv_b11_t5_1318.txt`, `fb = 0`). Exact integer duals and HiGHS MILP (`verify_all_wave3.py` Check 3) verify that all 15 survivors satisfy $`\mathrm{LP} \le 101/77 \approx 1.311688 < 1318/1000 < 33/25`$ and $`\max \mathrm{MILP}(k=25) = 32 < 33`$. Contradiction.
 3. **Case 2 ($`\ge 1`$ 4-set $`E_1 = \{0,1,2,3\}`$):** Let $`R = \{4,\dots,10\}`$ ($`|R| = 7`$). By $`r_2 \le 6`$, $`|F \cap R| \le 2`$ for every edge $`F`$; by $`r_4 \le 9`$, $`\nu(G_R) \le 2`$ ($`4 + 6 = 10 > 9`$). Among the 4 Tutte–Berge types on $`|R|=7, \nu \le 2`$:
    - `K5+2K1`, `hub+K3+3K1`, `2hubs+5K1`: $`\mathrm{LP} \le 9/7 = 1.2857 < 33/25`$ (all 3 dead in 1 line, `slack = -8`).
    - **Sole surviving type `K3 + K3 + K1`** ($`A = \{4,5,6\}`$, $`B = \{7,8,9\}`$, $`C = \{10\}`$): $`W = (0^4, 1^6, 2^1)`$, $`S = 8`$, giving **exact zero slack** $`8 \cdot 25 = 200 = 6 \cdot 33 + 2`$. Thus $`E_1`$ has multiplicity 1, $`A`$ has 12 points (4 per pair, each holding $`\le 2`$ of $`\{0..3\}`$), $`B`$ has 12 points (4 per pair, $`\le 2`$ of $`\{0..3\}`$), $`C`$ has 8 points ($`\le 3`$ of $`\{0..3\}`$), and each $`u \in \{0,1,2,3\}`$ has degree $`8 - 1 = 7`$. Since any 2-cover of $`A`$ + 2-cover of $`B`$ + 1 point of $`C`$ = 5 points covering $`R`$, they cannot cover $`\{0,1,2,3\}`$. Over all $`\binom{39}{4} = 82,251`$ symmetry-reduced $`3 \times 4`$ incidence matrices, basic guaranteed subsets prune all but 290 matrices; exact integer-packing feasibility against all **578 inclusion-maximal avoiding downset triples** $`(D_A, D_B, D_C)`$ of $`2^{[4]} \setminus \{[4]\}`$ (using all 166 downsets) leaves **0 surviving matrices** (`verify_all_wave3.py` Check 3). Contradiction. Since $`C(33,25,5) \le 12`$ in LJCR, $`C(33,25,5) = 12`$. $`\square`$
@@ -118,7 +118,7 @@ Hence $`E_1`$ has multiplicity 1, and the remaining 30 points split into 15 pair
 ## Theorem W3-4 ($`C(27, 21, 6) = 15`$, +2 Jump — 20th Exact Optimum)
 
 > **Theorem W3-4.** $`C(27, 21, 6) = 15`$ (improving LJCR $`13 \dots 15`$ by $+2$ to an exact optimum), cascading to $`C(28, 22, 7): 17 \to 20`$ and $`C(29, 23, 8): 22 \to 26`$ (**3 net-new cells**).
-> - **Sharp Positive Control**: $`C(55, 43, 6) = 14`$ ($`55/43 = 1.2791`$, $`\text{Fano-comp} + K_4^{(3)} + K_3`$, all 28,989,675 6-sets verified by `verify_cover.exe` in `0.75s`!).
+> - **Positive Control**: $`C(55, 43, 6) = 14`$ ($`55/43 = 1.2791`$, $`\text{Fano-comp} + K_4^{(3)} + K_3`$, all 28,989,675 6-sets verified by `verify_cover.exe` in `0.75s`!).
 
 **Proof.** Assume $`C(27, 21, 6) \le 14`$ ($`v = 27, k = 21, \deg = 6`$).
 1. **Self-Contained Subproblems**:
@@ -140,7 +140,7 @@ Hence $`E_1`$ has multiplicity 1, and the remaining 30 points split into 15 pair
 ## Theorem W3-5 ($`b = 15, t = 7`$): $`C(21, 17, 7) = 16`$, $`C(27, 22, 7) = 16`$, $`C(31, 25, 7) \ge 16`$
 
 > **Theorem W3-5.** $`C(21, 17, 7) = 16`$ (exact), $`C(27, 22, 7) = 16`$ (exact, cascading $`C(28,23,8): 19 \to 20`$), and $`C(31, 25, 7) \ge 16`$ (**4 net-new cells**, including 2 exact optima at $`t = 7`$).
-> - **Sharp Positive Control**: $`C(33, 27, 7) = 15`$ ($`11/9 = 1.2222`$, $`3K_4^{(3)} + K_3`$, all 4,272,048 7-sets verified by `verify_cover.exe` in `0.073s`!).
+> - **Positive Control**: $`C(33, 27, 7) = 15`$ ($`11/9 = 1.2222`$, $`3K_4^{(3)} + K_3`$, all 4,272,048 7-sets verified by `verify_cover.exe` in `0.073s`!).
 
 **Proof.** For all three $`(v, k) \in \{(21,17), (27,22), (31,25)\}`$, we have $`v/k \ge 27/22 = 1.227273 > 1227/1000`$.
 1. **Self-Contained Subproblems ($`d_1 \ge 12 \implies \max |E| \le 3`$):**
@@ -165,7 +165,7 @@ Hence $`E_1`$ has multiplicity 1, and the remaining 30 points split into 15 pair
 ## Theorem W3-6 ($`b = 17, t = 8`$): Two Brand-New $`t = 8`$ Exact Optima ($`C(24, 20, 8) = 18`$ & $`C(30, 25, 8) = 18`$)
 
 > **Theorem W3-6.** $`C(24, 20, 8) = 18`$ and $`C(30, 25, 8) = 18`$ (**2 brand-new exact optima at $`t = 8`$**, matching LJCR upper bounds 18).
-> - **Sharp Positive Control**: $`C(19, 16, 8) = 17`$ ($`19/16 = 1.1875`$, $`4K_4^{(3)} + K_1`$, all 75,582 8-sets verified by `verify_cover.exe` in `0.002s`!).
+> - **Positive Control**: $`C(19, 16, 8) = 17`$ ($`19/16 = 1.1875`$, $`4K_4^{(3)} + K_1`$, all 75,582 8-sets verified by `verify_cover.exe` in `0.002s`!).
 
 **Proof.** Both targets have $`v/k = 6/5 = 1.2000`$ and $`b = 17, t = 8`$.
 1. **Self-Contained Subproblems ($`d_1 \ge 14 \implies \max |E| \le 3`$):**

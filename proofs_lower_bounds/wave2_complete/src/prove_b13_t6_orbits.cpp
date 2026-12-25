@@ -1,27 +1,84 @@
 // ============================================================================
 // Exact 64-Bit Integer-Certified b=13, t=6, max|E|<=3 Orbit-Split Prover
+// Targets: C(28,22,6)=14 (P/Q=1272/1000) and C(24,19,6)=14 (P/Q=1263/1000)
 // ============================================================================
-// Exhaustive S_13 + exact automorphism orbit decomposition:
-//   - No triples: LP <= 13/11 (1.1818)
-//   - Star of triples: LP <= 12/10 (1.2000)
-//   - Case 3 (all 2-intersecting, non-star => s<=4): LP <= 35/29 (1.2069)
-//   - Case 2B, Case 2A, Case 2-disj hub67+5K1: certified at root (1 node each, <= 1.25)
-//   - Case 2-disj K5+2K1 & hub6+K3+3K1: 1-line arithmetic 9k >= 7v + 4
-//       (171 < 172 for C(24,19,6); 198 < 200 for C(28,22,6))
-//   - Case 2-disj K3+K3+K1 (Aut order 5,184 = (S_3 wr S_2) x (S_3 wr S_2)):
-//       Exact 3-way partition on triples touching vertex 12:
-//         (1) 2K3_no12: zero triples on 12 => must have triple {x,u,v} with {u,v} in K3+K3
-//             (else LP <= 1.2353!), 1 single orbit WLOG {0,6,7}!
-//         (2) 2K3_01_12: >=1 same-block triple {a,b,12}, WLOG {0,1,12}!
-//         (3) 2K3_03_12: zero same-block {a,b,12}, >=1 cross-block {a,b,12}, WLOG {0,3,12}!
-//   - Case 3-disj (E1={0,1,2}, E2={3,4,5}, E3={6,7,8}, R={9,10,11,12}, |F cap R|<=1):
-//       Since s<=10 => LP <= 29/23 = 1.26087 < 1263/1000, >=2 vertices of R have triples!
-//       Exact 11-way orbit split on (T1 on 9, T2 on 10) under Aut = (S_3 wr S_3) x S_4:
-//         Subcase 3D-A (6 orbits): >=1 same-block triple on R, WLOG T1={0,1,9}, plus T2 on 10 in
-//             {0,1,10}, {0,2,10}, {0,3,10}, {2,3,10}, {3,4,10}, {3,6,10} (progressive exclusion on 10!).
-//         Subcase 3D-B (5 orbits): ZERO same-block triples on R (all 36 forbidden!),
-//             WLOG T1={0,3,9}, plus T2 on 10 in
-//             {0,3,10}, {0,4,10}, {0,6,10}, {1,4,10}, {1,6,10} (progressive exclusion on 10!).
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([13], F) with |E| <= 3, |U_4| <= 10, |U_5| <= 11, |U_6| <= 12
+//   (plus |U_3| <= 8 whenever forbid_3disj=true, which is equivalent to forbidding 3 pairwise
+//   disjoint triples since 3 edges of size <=3 have union size 9 iff they are 3 disjoint triples).
+//   Valid for rational thresholds P/Q > 29/23 = 1.260870... (specifically 1263/1000 & 1272/1000).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover is multi-threaded (24 worker threads pulling from a depth-3 frontier pool).
+//   Auditors should assume reported node counts (and survivor output ordering if any)
+//   may vary with thread count, scheduling, compiler, and libm floating-point behavior.
+//   Mathematical soundness and the certified 0-survivor verdict are strictly invariant.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE 21 SEED TASKS IN main() + 2 ANALYTIC TB BOUNDS ARE 100% EXHAUSTIVE
+// ============================================================================
+// Every valid H = ([13], F) with |E| <= 3, |U_4| <= 10, |U_5| <= 11, |U_6| <= 12 is classified
+// by the maximum number k_disj of pairwise disjoint triples in F_3. Note k_disj >= 4 is
+// IMPOSSIBLE because 4 disjoint triples have union size 12 > 10 = r_4! Thus k_disj in {0,1,2,3}:
+//
+// 0. k_disj = 0 (no triples) or Star of triples or Case 3 (all triples 2-intersecting):
+//    - No triples: W = (1^13), S=13, comp_W >= 11 => LP <= 13/11 = 1.1818 < 1263/1000.
+//    - Star of triples: W = (0, 1^12), S=12, comp_W >= 10 => LP <= 12/10 = 1.2000 < 1263/1000.
+//    - Case 3 (all triples pairwise intersect in 2 verts, non-star => supp <= 4, K_4^(3)):
+//      W = (2^4, 3^9), S=35, W(E) <= 6 => LP <= 35/29 = 1.2069 < 1263/1000.
+//
+// 1. k_disj = 1 (pairwise intersecting non-star with some 1-intersection; forbid_3disj=true):
+//    Pick E1={0,1,2}, E2={0,3,4} and non-star E3 missing 0 => exactly 2 seeds:
+//      [Task 1: Case2B] E3={1,2,3}   [Task 2: Case2A] E3={1,3,5}
+//    (Certified at root in 1 node each; also bounded by Prop 2.5 <= 20/16 = 1.25.)
+//
+// 2. k_disj = 2 (E1={0,1,2}, E2={3,4,5}, NO 3 disjoint triples => |U_3|<=8; R={6..12}, |R|=7):
+//    By |U_3|<=8, |F n R| <= 2 for all F. By |U_5|<=11, 3 disjoint pairs in R plus E1, E2
+//    would have union size 6 + 6 = 12 > 11, so nu(G_R) <= 2 on |R|=7.
+//    By Tutte-Berge (n=7, nu_0=2), there are EXACTLY 4 inclusion-maximal graphs G_R:
+//      - (Analytic outside C++): K_5 + 2K_1 (W=(0^6,1^5,2^2), S=9) and hub6 + K_3 + 3K_1
+//        (W=(0^7,1^3,2^3), S=9). Both satisfy comp_W >= 7 with comp_W(E1)=comp_W(E2)=9,
+//        yielding forced-edge inequality 9k >= 7v + 4, which directly refutes BOTH targets:
+//          C(24,19,6): 9*19 = 171 < 172 = 7*24 + 4;
+//          C(28,22,6): 9*22 = 198 < 200 = 7*28 + 4.  (Verified in verify_all_wave2.py Check 3.)
+//      - [Task 3: 2D_hub67]: K_2({6,7}) join 5K_1({8..12}) (certified at root, LP <= 5/4).
+//      - [Tasks 4-10: 2K3 + K1 = K_3({6,7,8}) + K_3({9,10,11}) + K_1({12}), 7 exact sub-orbits]:
+//        Aut = (S_3 wr S_2) x (S_3 wr S_2) (order 5,184). Partition on triples touching 12
+//        (which must have form {a,b,12} with {a,b} subset {0..5} since 12 is isolated in G_R):
+//        (a) Zero triples on 12 [Task 4: 2K3_no12]:
+//            If ALSO zero triples had 2 verts in {6..11}, W=(1^6, 2^6, 3) (S=21) gives W(E)<=4
+//            for all allowed edges (pairs {12,u} for u in {6..11} are forbidden by G_R), giving
+//            LP <= 21/17 = 1.2353 < 1263/1000. Thus >=1 triple {x,u,v} with {u,v} in K_3+K_3
+//            must exist; all 36 form 1 orbit, WLOG {0,6,7}.
+//        (b) >=1 same-block triple on 12, WLOG {0,1,12} [Tasks 5-7]:
+//            Split on triples {x,u,v} with {u,v} in K_3+K_3 ({6..11}):
+//              * Note x=2 is FORBIDDEN because {0,1,12} u {3,4,5} u {2,u,v} has size 9 > 8!
+//              * None: [Task 5: 2K3_01_no2R].
+//              * Some x in {0,1} (1 orbit under Stab, WLOG x=0): [Task 6: 2K3_01_0_67].
+//              * No x in {0,1}, some x in {3,4,5} (1 orbit, WLOG x=3): [Task 7: 2K3_01_3_67].
+//        (c) Zero same-block triples on 12 (all 6 forbidden), >=1 cross-block WLOG {0,3,12}
+//            [Tasks 8-10]: split on triples {x,u,v} with {u,v} in K_3+K_3:
+//              * None: [Task 8: 2K3_03_no2R].
+//              * Some x in {0,3} (1 orbit by E1<->E2 swap, WLOG x=0): [Task 9: 2K3_03_0_67].
+//              * No x in {0,3}, some x in {1,2,4,5} (1 orbit, WLOG x=1): [Task 10: 2K3_03_1_67].
+//
+// 3. k_disj = 3 (E1={0,1,2}, E2={3,4,5}, E3={6,7,8}; R={9,10,11,12}, forbid_3disj=false):
+//    By |U_4| <= 10, |F n R| <= 1 for every edge F.
+//    If <=1 vertex of R lies in any triple, then |supp_3| <= 10, so W = (2^10, 3^3) (S=29,
+//    W(E) <= 6 for all triples and pairs) certifies LP <= 29/23 = 1.260870 < 1263/1000!
+//    Thus >=2 vertices of R lie in triples; by S_4 symmetry on R, partition into 2 subcases:
+//      - [Tasks 11-16: 3D-A, 6 orbits]: >=1 same-block triple touches R; WLOG T1 = {0,1,9}.
+//        Among triples touching {10,11,12} (non-empty), choose the one minimizing orb_3dA(p9)
+//        and map its R-vertex to 10 (by S_3 on {10,11,12}). Under Stab({E1,E2,E3},{0,1,9}),
+//        all C(9,2) = 36 pairs p9 in {0..8} form 6 exact orbits (1+2+12+6+6+9 = 36):
+//        {0,1}, {0,2}, {0,3}, {2,3}, {3,4}, {3,6} with progressive exclusion on {10,11,12}.
+//      - [Tasks 17-21: 3D-B, 5 orbits]: ZERO same-block triples touch R (all 36 forbidden);
+//        WLOG T1 = {0,3,9}. Among triples touching {10,11,12}, choose one minimizing orb_3dB(p9)
+//        and map its R-vertex to 10. All 27 cross-block pairs in {0..8} form 5 exact orbits
+//        (1+4+6+4+12 = 27): {0,3}, {0,4}, {0,6}, {1,4}, {1,6} with progressive exclusion.
+// ============================================================================
 
 #include <algorithm>
 #include <atomic>

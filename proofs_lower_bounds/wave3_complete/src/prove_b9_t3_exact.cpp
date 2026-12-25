@@ -1,15 +1,60 @@
-// Exact 64-Bit Integer-Certified b=9, t=3, max|E|<=4, r2<=7, r3<=8 Prover
-// Targets: C(22,13,3), C(32,19,3), C(37,22,3) >= 10 (+16 NET-NEW CELLS, FIRST t=3 RECORDS!)
-// Minimum target ratio: 37/22 = 1.681818 (test P/Q = 1680/1000 and sharpen to exact ceiling!).
-// Exhaustive S_9 decomposition of 4-sets (r2<=7 => pairwise intersecting!):
-//   - No 4-sets: LP <= 9/6 = 1.50
-//   - Star of 4-sets: LP <= 8/5 = 1.60
-//   - Case 3 (all 3-intersecting, non-star => supp<=5): LP <= 31/19 = 1.6316
-//   - Case 2A ({0,1,2,3}, {0,1,4,5}, {2,3,4,5}; all 4-sets 2-intersecting)
-//   - Case 2Bi ({0,1,2,3}, {0,1,4,5}, {0,2,4,6}; all 4-sets 2-intersecting)
-//   - Case 2Bii ({0,1,2,3}, {0,1,4,5}, {0,2,3,4}; all 4-sets 2-intersecting)
-//   - Case 1 (1-intersecting E1={0,1,2,3}, E2={0,4,5,6}, non-star => E3 misses 0, |E3 cap {7,8}|<=1 by r3<=8):
-//       1B: E3={1,2,4,7}, 1D: E3={1,2,4,5}, 1E: E3={1,2,3,4}.
+// ============================================================================
+// Exact 64-Bit Integer-Certified b=9, t=3, max|E|<=4 Prover
+// Targets: C(22,13,3), C(32,19,3)=10, C(37,22,3)=10, infinite families C(5n,3n,3)=10 &
+//          C(5n+2,3n+1,3)>=10 (P/Q = 1666/1000 & 1651/1000 < 37/22 = 1.681818)
+// ============================================================================
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([9], F) with |E| <= 4, |U_2| <= 7, |U_3| <= 8.
+//   Valid for any rational threshold P/Q > 31/19 = 1.631579... (or > 8/5 = 1.60 since Case3 is
+//   also explicitly certified in C++!).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover is multi-threaded (24 worker threads pulling from a depth-2 frontier pool).
+//   Auditors should assume reported node counts (and survivor output ordering if any)
+//   may vary with thread count, scheduling, compiler, and libm floating-point behavior.
+//   Mathematical soundness and the certified 0-survivor verdict are strictly invariant.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE 7 SEED CASES IN main() ARE 100% EXHAUSTIVE
+// ============================================================================
+// Every valid H = ([9], F) with |E| <= 4, |U_2| <= 7, |U_3| <= 8 and LP(H) >= P/Q > 8/5
+// falls into one of the following exhaustive cases (up to S_9 symmetry):
+//
+// 0. Trivial 1-line exclusions (no C++ search needed for P/Q > 8/5 = 1.60):
+//    - Zero 4-sets (max|E| <= 3): W = (1^9), S=9, comp_W >= 6 => LP <= 9/6 = 1.50 < P/Q.
+//    - Star of 4-sets (all 4-sets share vertex r): W_r=0, W_{i!=r}=1, S=8, comp_W >= 5
+//      (4-sets hit r so W<=3; <=3-sets have W<=3) => LP <= 8/5 = 1.60 < P/Q.
+//
+// 1. Non-star 4-set families (|F_4| >= 3 and intersection of all 4-sets is empty):
+//    Since |A u B| <= 7 for all A, B in F_4, we have |A n B| = 8 - |A u B| >= 1.
+//    Partition by m_min = min_{A != B in F_4} |A n B| in {3, 2, 1}:
+//
+//    (a) m_min = 3  [Seed 1: Case3, min_i4 = 3]:
+//        Pick E1={0,1,2,3}, E2={0,1,2,4}. Non-star gives E3 missing at least one of {0,1,2}
+//        (WLOG missing 2). Then |E3 n E1|=3 and |E3 n E2|=3 uniquely force E3 = {0,1,3,4}.
+//        (Also analytically bounded by W=(3^5,4^4) => LP <= 31/19 = 1.6316; certified directly.)
+//
+//    (b) m_min = 2  [Seeds 2-4: Case2A, Case2Bi, Case2Bii, min_i4 = 2]:
+//        Pick E1={0,1,2,3}, E2={0,1,4,5}. Non-star gives E3 missing at least one of {0,1}
+//        (WLOG missing 1). Let a=|E3 n {0}|, b=|E3 n {2,3}|, c=|E3 n {4,5}|, d=|E3 n {6,7,8}|
+//        with a+b>=2, a+c>=2, a+b+c+d=4:
+//          - a=0 => b=2, c=2, d=0 => E3 = {2,3,4,5}  (Case2A).
+//          - a=1 => b>=1, c>=1, b+c+d=3; by {2,3}<->{4,5} symmetry:
+//              (b,c,d)=(1,1,1) => WLOG E3 = {0,2,4,6} (Case2Bi);
+//              (b,c,d)=(2,1,0) => WLOG E3 = {0,2,3,4} (Case2Bii).
+//
+//    (c) m_min = 1  [Seeds 5-7: Case1B, Case1D, Case1E, min_i4 = 1]:
+//        Pick E1={0,1,2,3}, E2={0,4,5,6} (E1 n E2 = {0}). Non-star gives E3 missing 0,
+//        with b=|E3 n {1,2,3}| >= 1, c=|E3 n {4,5,6}| >= 1, d=|E3 n {7,8}| = 4-b-c.
+//        CRITICAL b=9 COLLAPSE: |E1 u E2 u E3| = 7 + d <= 8 = r_3 forces d <= 1!
+//        (Thus d=2, i.e., Case1A {1,4,7,8}, has union size 9 = [9] and is FORBIDDEN by r_3<=8!)
+//        The remaining possibilities for (b, c, d) up to {1,2,3}<->{4,5,6} symmetry are EXACTLY:
+//          - d=1 => {b,c}={2,1} => WLOG E3 = {1,2,4,7} (Case1B);
+//          - d=0, (b,c)=(2,2)   => WLOG E3 = {1,2,4,5} (Case1D);
+//          - d=0, (b,c)=(3,1)   => WLOG E3 = {1,2,3,4} (Case1E).
+// ============================================================================
 
 #include <algorithm>
 #include <atomic>

@@ -4,7 +4,7 @@
 
 ## Headline Achievements / 核心战果
 
-| Theorem | Regime | Brand-New Exact Optima (14 Total) | Net-New Cells (62 Total) | Sharp Positive Control |
+| Theorem | Regime | Brand-New Exact Optima (14 Total) | Net-New Cells (62 Total) | Positive Control (Achieved Ratio) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Theorem 1** | $`b=11, t=4`$ (`1466/1000`) | `C(22,15,4)=12` *(1996 30-year open)*, `C(24,16,4)=12`, `C(27,18,4)=12`, `C(28,19,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12` + infinite families $`C(9m,6m,4)=C(12m,8m,4)=12`$ | **37** (6 exact + 31 LBs) | `C(37,25,4)=11` ($`37/25`$), `C(25,17,4)=11` |
 | **Theorem 2** | $`b=11, t=5`$ (`1333` & `1318/1000`) | `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` + infinite families $`C(16m,12m,5)=C(20m,15m,5)=12`$, $`C(4n,3n,5)\ge 12`$ | **17** (4 exact + 13 LBs) | `C(25,19,5)=11` ($`25/19`$) |
@@ -53,10 +53,12 @@ wave2_complete/
     └── positive_control_C_34_28_7_b14.txt
 ```
 
-## One-Click Independent Verification
+## One-Click Self-Contained Verification Suite
 
 ```bash
 python verify_all_wave2.py
 ```
 
 Expected result: exit code `0` with final banner `ALL 6 INDEPENDENT WAVE-2 VERIFICATION CHECKS PASSED 100%!`.
+
+> **Prover Auditability & Threading Note:** Every C++14 prover in `src/` starts with an inline **Audit Guide** comment proving why its seed cases are exhaustive. For all threaded provers, assume reported node counts and survivor ordering may vary with thread count, scheduling, compiler, and `libm`; mathematical soundness and certified survivor verdicts are strictly invariant.

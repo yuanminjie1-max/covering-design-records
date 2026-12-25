@@ -15,36 +15,36 @@ Twenty-nine verified upper-bound improvements (**−224 blocks cumulative** agai
 
 ## Exact Lower-Bound Proofs & Twenty New Exact Covering Numbers (`t = 3, 4, 5, 6, 7, 8`)
 
-**Cumulative Lower-Bound Breakthrough (Wave 2 + Wave 3 — Zenodo `v2.0.0` DOI [10.5281/zenodo.25445448](https://doi.org/10.5281/zenodo.25445448) · Cairn Commons [`C-206`](https://cairn-commons.com/claims/C-206))**: **93 net-new world-record lower bounds**, including **20 brand-new exact covering numbers** spanning **all six dimensions** $`t \in \{3, 4, 5, 6, 7, 8\}`$ and **six infinite families**, strictly beyond both the March 1, 2026 frozen LJCR table and Alfonso Gippini Requeijo (`arXiv:2610.31696`, October 2026; 25 settled values refuting $`L \le 10`$ blocks / exact values $`\le 11`$) together with its complete Schönheim/monotonicity closure.
+**Cumulative Lower-Bound Breakthrough (Wave 2 + Wave 3 — Zenodo `v2.0.0` DOI [10.5281/zenodo.25445448](https://doi.org/10.5281/zenodo.25445448) · Cairn Commons [`C-206`](https://cairn-commons.com/claims/C-206), publicly archived / open for peer review)**: **93 net-new world-record lower bounds**, including **20 brand-new exact covering numbers** spanning **all six dimensions** $`t \in \{3, 4, 5, 6, 7, 8\}`$ and **six infinite families**, strictly beyond both the March 1, 2026 frozen LJCR table and Alfonso Gippini Requeijo (`arXiv:2610.31696`, October 2026; 25 settled values refuting $`L \le 10`$ blocks / exact values $`\le 11`$) together with its complete Schönheim/monotonicity closure.
 
 ### Wave 3 Complete (`proofs_lower_bounds/wave3_complete/`) — +31 Net-New Records & +6 Exact Optima (All Six Dimensions $`t = 3 \dots 8`$)
 
 [`proofs_lower_bounds/wave3_complete/`](proofs_lower_bounds/wave3_complete/) adds **31 strictly disjoint net-new world records** beyond Wave 2, including **6 brand-new exact covering numbers** (two jumping $+2$ levels above LJCR) and the first $`t = 3`$ infinite family $`C(5n+2, 3n+1, 3) \ge 10`$ ($`\forall n \ge 2`$):
 
-| Theorem | Regime | Brand-New Exact Optima (6 Total) | Net-New Cells (31 Total) | Sharp Positive Control |
+| Theorem | Regime | Brand-New Exact Optima (6 Total) | Net-New Cells (31 Total) | Positive Control (Achieved Ratio) |
 | :--- | :--- | :--- | :--- | :--- |
-| **W3-1** | $`b=9, t=3`$ (`1651/1000`) | Infinite families $`C(5n+2,3n+1,3) \ge 10`$, $`C(5n,3n,3) \ge 10`$ ($`n \ge 2`$) | **16** (3 direct + 13 cascade across $`t=3\dots 8`$) | `C(41,25,3)=9` ($`41/25`$) |
-| **W3-2** | $`b=10, t=4`$ (pure algebra) | `C(31,21,4) >= 11` (zero-slack $`K_3+K_3`$) | **5** (1 direct + 4 cascade) | `C(13,9,4)=10` ($`13/9`$) |
-| **W3-3** | $`b=11, t=5`$ (`1318/1000` + downsets) | **`C(33,25,5)=12`** ($+2$ jump, 18-year open) | **1** (exact) | `C(26,20,5)=10`, `C(25,19,5)=11` |
+| **W3-1** | $`b=9, t=3`$ (`1651/1000`) | Infinite families $`C(5n+2,3n+1,3) \ge 10`$, $`C(5n,3n,3) \ge 10`$ ($`n \ge 2`$) | **16** (3 direct + 13 cascade across $`t=3\dots 8`$) | `C(41,25,3)=9` ($`41/25 = 1.64`$) |
+| **W3-2** | $`b=10, t=4`$ (pure algebra) | `C(31,21,4) >= 11` (zero-slack $`K_3+K_3`$) | **5** (1 direct + 4 cascade) | `C(13,9,4)=10` ($`13/9 \approx 1.444`$) |
+| **W3-3** | $`b=11, t=5`$ (`1318/1000` + downsets) | **`C(33,25,5)=12`** ($+2$ jump, 18-year open) | **1** (exact) | `C(26,20,5)=10`, `C(25,19,5)=11` ($`25/19`$) |
 | **W3-4** | $`b=14, t=6`$ (structural + 166-downset) | **`C(27,21,6)=15`** ($+2$ jump) | **3** (1 exact + 2 cascade) | `C(55,43,6)=14` (28.99M 6-sets) |
 | **W3-5** | $`b=15, t=7`$ (`3K3` + `K3+3K1`) | **`C(21,17,7)=16`**, **`C(27,22,7)=16`** | **4** (2 exact + 1 direct + 1 cascade) | `C(33,27,7)=15` (4.27M 7-sets) |
 | **W3-6** | $`b=17, t=8`$ (TB-seeded `C(23,19,7)>=14`) | **`C(24,20,8)=18`**, **`C(30,25,8)=18`** | **2** (2 exact at $`t=8`$) | `C(19,16,8)=17` (75,582 8-sets) |
 
-- **Independent Verification (8/8 PASS + Bit-for-Bit C++ Reproduction in ~25s)**: All 4 new C++14 provers reproduce node-for-node; all 7 explicit 1-based positive controls pass 100% coverage in both `verify_all_wave3.py` and standalone C++ `verify_cover.cpp`.
+- **Self-Contained Verification Suite (8/8 PASS) & Invariant C++ Certification (~23s)**: All 4 new C++14 provers deterministically certify the `0`-survivor verdicts across compilers and thread counts (for threaded provers, reported node counts and survivor ordering should be assumed able to vary with thread count, scheduling, compiler, and `libm`, while pure 64-bit integer pruning guarantees invariant mathematical verdicts; every prover header documents why its seed cases are exhaustive); all 7 explicit 1-based positive controls pass 100% coverage in both `verify_all_wave3.py` and standalone C++ `verify_cover.cpp`.
 - Full paper: [`PROOF_THEOREMS_WAVE3.md`](proofs_lower_bounds/wave3_complete/PROOF_THEOREMS_WAVE3.md) · Overview: [`wave3_complete/README.md`](proofs_lower_bounds/wave3_complete/README.md) · One-click verifier (8 checks): [`verify_all_wave3.py`](proofs_lower_bounds/wave3_complete/verify_all_wave3.py) · 31-cell table: [`results_table.tsv`](proofs_lower_bounds/wave3_complete/results_table.tsv) · Source provers (5 C++14 files): [`src/`](proofs_lower_bounds/wave3_complete/src/) · Checksums: [`wave3_complete/SHA256SUMS.txt`](proofs_lower_bounds/wave3_complete/SHA256SUMS.txt)
 
 ### Wave 2 Complete (`proofs_lower_bounds/wave2_complete/`) — 14 Exact Optima & 62 Net-New World Records
 
 [`proofs_lower_bounds/wave2_complete/`](proofs_lower_bounds/wave2_complete/) provides a **complete, self-contained, 64-bit integer-certified lower-bound proof package** (a strict superset of v1 `b11_t4/`), establishing **14 brand-new exact covering numbers** spanning all five strengths $`t \in \{4, 5, 6, 7, 8\}`$, **48 additional improved lower bounds** (**62 net-new world records total**), and four **infinite exact covering families**, strictly beyond both the March 1, 2026 frozen LJCR table and Alfonso Gippini Requeijo (`arXiv:2610.31696`, October 2026; 25 settled values refuting $`L \le 10`$ blocks / exact values $`\le 11`$) together with its complete Schönheim/monotonicity closure:
 
-| Theorem | Regime | Sharp Fractional Ceiling (Positive Control) | Brand-New Exact Covering Numbers (14 Total) | Net-New Cells (62 Total) |
+| Theorem | Regime | Certified LP Upper Bound / Positive Control | Brand-New Exact Covering Numbers (14 Total) | Net-New Cells (62 Total) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Theorem 1** | $`b=11, t=4, d_{\min} \ge 7`$ | $`37/25 = 1.48`$ (`C(37,25,4)=11`) | **6**: `C(22,15,4)=12` *(1996 30-year open)*, `C(24,16,4)=12`, `C(27,18,4)=12`, `C(28,19,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12` + infinite $`C(9m,6m,4)=C(12m,8m,4)=12`$ | **37** (9 direct + 28 cascade) |
-| **Theorem 2** | $`b=11, t=5, d_{\min} \ge 8`$ | $`25/19 \approx 1.3158`$ (`C(25,19,5)=11`) | **4**: `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` + infinite $`C(16m,12m,5)=C(20m,15m,5)=12`$ | **17** (5 direct + 12 cascade) |
-| **Theorem 3** | $`b=13, t=6`$ | $`5/4 = 1.25`$ (`C(15,12,6)=13`, $`\max \lvert E \rvert \le 3`$) | **2**: `C(24,19,6)=14`, `C(28,22,6)=14` (first $`t=6`$ exact optima) | **6** (2 direct + 4 cascade) |
-| **Theorem 4** | $`b=14, t=7 \to t=8`$ | $`17/14 \approx 1.2143`$ (`C(34,28,7)=14`) | **2**: `C(22,18,7)=15`, `C(23,19,8)=19` (first $`t=7, 8`$ exact optima) | **2** (1 direct + 1 cascade) |
+| **Theorem 1** | $`b=11, t=4, d_{\min} \ge 7`$ | **Sharp** $`\le 37/25 = 1.48`$ (`C(37,25,4)=11` attains $`37/25`$) | **6**: `C(22,15,4)=12` *(1996 30-year open)*, `C(24,16,4)=12`, `C(27,18,4)=12`, `C(28,19,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12` + infinite $`C(9m,6m,4)=C(12m,8m,4)=12`$ | **37** (9 direct + 28 cascade) |
+| **Theorem 2** | $`b=11, t=5, d_{\min} \ge 8`$ | $`< 1318/1000`$ (positive control `C(25,19,5)=11` attains $`25/19 \approx 1.3158`$) | **4**: `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` + infinite $`C(16m,12m,5)=C(20m,15m,5)=12`$ | **17** (5 direct + 12 cascade) |
+| **Theorem 3** | $`b=13, t=6`$ | $`< 1263/1000`$ (positive control `C(15,12,6)=13` attains $`5/4 = 1.25`$) | **2**: `C(24,19,6)=14`, `C(28,22,6)=14` (first $`t=6`$ exact optima) | **6** (2 direct + 4 cascade) |
+| **Theorem 4** | $`b=14, t=7 \to t=8`$ | $`< 1221/1000`$ + exact `T2` (positive control `C(34,28,7)=14` attains $`17/14 \approx 1.2143`$) | **2**: `C(22,18,7)=15`, `C(23,19,8)=19` (first $`t=7, 8`$ exact optima) | **2** (1 direct + 1 cascade) |
 
-- **Proof Rigor & Independent Verification**:
+- **Proof Rigor & Self-Contained Verification Suite**:
   - Unified dual complement-hypergraph framework combining Tutte–Berge maximal matching classification, complementary slackness, Fano-line parity, **pure 64-bit integer Weak LP Duality clause branching** (`P * comp_W > Q * S`, zero floating-point trust), exact rational dual verification of every MWU false positive, and HiGHS exact MILP.
   - All 6 explicit 1-based positive-control coverings (`C(37,25,4)=11`, `C(25,17,4)=11`, `C(25,19,5)=11`, `C(15,12,6)=13`, `C(30,25,7)=14`, `C(34,28,7)=14`) pass 100% coverage in both `verify_all_wave2.py` and standalone C++ `verify_cover.cpp`.
   - Full paper: [`PROOF_THEOREMS_WAVE2.md`](proofs_lower_bounds/wave2_complete/PROOF_THEOREMS_WAVE2.md) · Overview: [`wave2_complete/README.md`](proofs_lower_bounds/wave2_complete/README.md) · One-click verifier (~5s): [`verify_all_wave2.py`](proofs_lower_bounds/wave2_complete/verify_all_wave2.py) · 62-cell table: [`results_table.tsv`](proofs_lower_bounds/wave2_complete/results_table.tsv) · Source provers (5 C++14 files): [`src/`](proofs_lower_bounds/wave2_complete/src/) · Checksums: [`wave2_complete/SHA256SUMS.txt`](proofs_lower_bounds/wave2_complete/SHA256SUMS.txt)
@@ -52,7 +52,7 @@ Twenty-nine verified upper-bound improvements (**−224 blocks cumulative** agai
 ### Wave 1 Archive (`proofs_lower_bounds/b11_t4/` — Zenodo `v1.4.0` & Cairn Commons `C-205`)
 
 The initial `b = 11, t = 4` package (27 net-new cells, 4 exact optima `C(24,16,4)=12`, `C(27,18,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12`, superseded by Wave 2 Theorem 1 above) is preserved unchanged under [`proofs_lower_bounds/b11_t4/`](proofs_lower_bounds/b11_t4/):
-- Full paper: [`PROOF_THEOREM_B11_T4.md`](proofs_lower_bounds/b11_t4/PROOF_THEOREM_B11_T4.md) · Exact C++14 prover: [`prove_b11_t4.cpp`](proofs_lower_bounds/b11_t4/prove_b11_t4.cpp) · Independent Python auditor: [`verify_all_proofs.py`](proofs_lower_bounds/b11_t4/verify_all_proofs.py) · 27-cell table: [`results_table.tsv`](proofs_lower_bounds/b11_t4/results_table.tsv) · Checksums: [`b11_t4/SHA256SUMS.txt`](proofs_lower_bounds/b11_t4/SHA256SUMS.txt) · Permanent Zenodo DOI (`v1.4.0`): [10.5281/zenodo.25430379](https://doi.org/10.5281/zenodo.25430379) · Cairn Commons claim: [`C-205`](https://cairn-commons.com/claims/C-205)
+- Full paper: [`PROOF_THEOREM_B11_T4.md`](proofs_lower_bounds/b11_t4/PROOF_THEOREM_B11_T4.md) · Exact C++14 prover: [`prove_b11_t4.cpp`](proofs_lower_bounds/b11_t4/prove_b11_t4.cpp) · Self-contained Python verifier: [`verify_all_proofs.py`](proofs_lower_bounds/b11_t4/verify_all_proofs.py) · 27-cell table: [`results_table.tsv`](proofs_lower_bounds/b11_t4/results_table.tsv) · Checksums: [`b11_t4/SHA256SUMS.txt`](proofs_lower_bounds/b11_t4/SHA256SUMS.txt) · Permanent Zenodo DOI (`v1.4.0`): [10.5281/zenodo.25430379](https://doi.org/10.5281/zenodo.25430379) · Cairn Commons claim: [`C-205`](https://cairn-commons.com/claims/C-205) (publicly archived / open for peer review)
 
 ---
 
@@ -131,7 +131,7 @@ Every file in [`submissions/`](submissions/) strictly satisfies:
 
 ---
 
-## Independent Verification
+## Self-Contained Verification (Upper-Bound Submissions)
 
 ### 1. Pure-Python Format + SHA-256 + Exact Coverage Check
 

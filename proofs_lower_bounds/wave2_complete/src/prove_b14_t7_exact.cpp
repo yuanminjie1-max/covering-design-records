@@ -1,18 +1,54 @@
 // ============================================================================
 // Exact 64-Bit Integer-Certified b=14, t=7, max|E|<=3 Prover
-// Targets: C(22,18,7)=15 -> cascades to C(23,19,8)=19 (P/Q = 1221/1000 or 1215/1000)
+// Targets: C(22,18,7)=15 -> cascades to C(23,19,8)=19 (P/Q = 1221/1000 < 22/18 = 11/9)
 // ============================================================================
-// Pure 64-bit integer Weak LP Duality certification (P * comp_W > Q * S).
-// Exhaustive S_14 decomposition:
-//   - No triples: LP <= 14/12 = 7/6 (1.1667)
-//   - Star of triples: LP <= 13/11 (1.1818)
-//   - Case 3 (all triples 2-intersecting, non-star => supp <= 4): LP <= 38/32 = 1.1875
-//   - Case 2B (pairwise intersecting, E1={0,1,2}, E2={0,3,4}, E3={1,2,3})
-//   - Case 2A (pairwise intersecting, E1={0,1,2}, E2={0,3,4}, E3={1,3,5})
-//   - Case 1 (disjoint E1={0,1,2}, E2={3,4,5}, R={6..13}, nu(G_R^proj) <= 2):
-//       Exhaustive Tutte-Berge on |R|=8:
-//       T1: K5 + 3K1, T2: K3 + K3 + 2K1, T3: hub6 + K3 + 4K1, T4: hub67 + 6K1.
-// Constraints enforced: r=3<=8, r=4<=10, r=5<=11, r=6<=12, r=7<=13.
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([14], F) with |E| <= 3, |U_3| <= 8, |U_4| <= 10,
+//   |U_5| <= 11, |U_6| <= 12, |U_7| <= 13.
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover executes sequentially (single-threaded). Reported node counts may still vary
+//   across compilers and libm due to floating-point MWU proposals, while mathematical soundness
+//   and certified 0-survivor outcomes are strictly invariant.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE SEED CASES + ANALYTIC/T2 COMPLETION ARE 100% EXHAUSTIVE
+// ============================================================================
+// Classify every valid H = ([14], F) by the maximum number k_disj of pairwise disjoint triples.
+// Because |U_3| <= 8, k_disj >= 3 is IMPOSSIBLE (3 disjoint triples have union size 9 > 8)!
+// Hence k_disj in {0, 1, 2}:
+//
+// 0. Trivial 1-line exclusions (for P/Q > 19/16 = 1.1875):
+//    - No triples (k_disj=0): W = (1^14) => LP <= 14/12 = 7/6 = 1.1667 < 1221/1000.
+//    - Star of triples: W = (0, 1^13) => LP <= 13/11 = 1.1818 < 1221/1000.
+//    - Case 3 (all triples 2-intersecting, non-star => supp <= 4, K_4^(3)):
+//      W = (2^4, 3^10), S=38, W(E) <= 6 => LP <= 38/32 = 19/16 = 1.1875 < 1221/1000.
+//
+// 1. k_disj = 1 (pairwise intersecting non-star with some 1-intersection; mode=1):
+//    Pick E1={0,1,2}, E2={0,3,4} and non-star E3 missing 0 => exactly 2 seeds:
+//      - [Task 1: Case2B] E3={1,2,3}  (certified in C++ at 1221/1000: 1 node, 0 survivors)
+//      - [Task 2: Case2A] E3={1,3,5}  (certified in C++ at 1221/1000: 15 nodes, 0 survivors)
+//
+// 2. k_disj = 2 (E1={0,1,2}, E2={3,4,5}; R = {6..13}, |R| = 8; mode=0):
+//    By |U_3| <= 8, |F n R| <= 2 for every F in F. By |U_5| <= 11, 3 disjoint pairs in R
+//    plus E1, E2 would have union size 6 + 6 = 12 > 11, forcing nu(G_R) <= 2 on |R| = 8.
+//    By Tutte-Berge (n=8, nu_0=2), there are EXACTLY 4 inclusion-maximal graphs G_R:
+//      - [Task 3: Case1_T4_hub67] K_2({6,7}) join 6K_1({8..13}):
+//        certified in C++ at 1221/1000 (1 node at root, LP <= 6/5 = 1.20 < 1221/1000).
+//      - [Task 4: Case1_T1_K5]    K_5({6..10}) + 3K_1({11,12,13}):
+//        for C(22,18,7), excluded analytically in 1 line by W = (0^6, 1^5, 2^3) (S=11):
+//        requires 11*18 = 198 >= 11 + 11 + 20*9 = 202, contradiction (198 < 202).
+//      - [Task 5: Case1_T3_hubK3] K_1(6) join (K_3({7,8,9}) + 4K_1({10..13})):
+//        for C(22,18,7), excluded analytically in 1 line by W = (0^7, 1^3, 2^4) (S=11):
+//        requires 11*18 = 198 >= 11 + 11 + 20*9 = 202, contradiction (198 < 202).
+//      - [Task 6: Case1_T2_2K3]   K_3({6,7,8}) + K_3({9,10,11}) + 2K_1({12,13}):
+//        for C(22,18,7), certified to 0 solutions by pure-integer prove_b14_t7_T2.cpp
+//        (371 canonical orbits).
+//   Note: Theorem 4 invokes this binary on Case2B, Case2A, and Case1_T4_hub67 (run_b14_t7_fast.log);
+//   T1/T3/T2 are included in tasks[] for completeness/testing and handled analytically / by T2.
+// ============================================================================
 
 #include <algorithm>
 #include <atomic>

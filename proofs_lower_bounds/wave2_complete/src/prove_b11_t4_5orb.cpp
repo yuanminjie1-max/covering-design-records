@@ -1,22 +1,75 @@
 // ============================================================================
 // Exact 64-Bit Integer-Certified b=11, t=4 Prover with Verified 5-Orbit Case1A Split
 // ============================================================================
-// Uses the exact order-96 automorphism group of Case1A's base triple
-//   E1={0,1,2,3}, E2={0,4,5,6}, E3={1,4,7,8}
-// Note E1 u E2 u E3 = {0..8} has size 9, so the r=4 union bound |U4| <= 10 forbids ANY
-// allowed edge (4-set, 3-set, or pair) from containing BOTH {9, 10}. Hence if no 4-set
-// touches {9, 10}, every allowed edge has weight <= 12 (comp_W >= 27) under
-// W = (3,3,3,3,3,3,3,3,3, 6, 6) (S = 39), certifying LP <= 39/27 = 13/9 = 1.444444 < P/Q.
-// Therefore every surviving family in Case1A (for P/Q > 13/9) must contain at least one of the 102
-// valid 4-sets touching vertex 9 or 10. Under the order-96 automorphism group of {E1,E2,E3},
-// those 102 edges partition into EXACTLY 5 orbits (12 + 2 + 24 + 48 + 16 = 102):
-//   Orbit 1 (size  2): (0, 1, 4, 9)
-//   Orbit 2 (size 12): (0, 1, 2, 9)
-//   Orbit 3 (size 16): (2, 5, 7, 9)
-//   Orbit 4 (size 24): (0, 2, 4, 9)
-//   Orbit 5 (size 48): (1, 2, 5, 9)
-// Progressive orbit exclusion: Orbit i forbids all edges belonging to Orbits 1..(i-1)!
-// All pruning & branching uses pure 64-bit integer arithmetic (P * comp_W > Q * S).
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([11], F) with |E| <= 4, |U_2| <= 7, |U_3| <= 9, |U_4| <= 10.
+//   Valid for any rational threshold P/Q > 13/9 = 1.444444... (checked in main()).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover is multi-threaded (CLI arg 3, default 28 threads; dynamic task pool).
+//   Auditors should assume reported node counts (and survivor output ordering in out_file)
+//   may vary with thread count, scheduling, compiler, and libm floating-point behavior.
+//   Mathematical soundness and the certified survivor set (up to ordering / deduplication)
+//   are strictly invariant across all thread counts and compilers.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE 12 SEED CASES IN main() ARE 100% EXHAUSTIVE
+// ============================================================================
+// Every valid H = ([11], F) with LP(H) >= P/Q > 13/9 falls into one of the following
+// exhaustive cases (verified up to S_11 symmetry):
+//
+// 0. Trivial 1-line exclusions (no C++ search needed for P/Q > 13/9):
+//    - Zero 4-sets (max|E| <= 3): W = (1^11), S = 11, comp_W >= 8 => LP <= 11/8 = 1.375 < 13/9.
+//    - Star of 4-sets (all 4-sets share vertex r): W_r = 0, W_{i!=r} = 1, S = 10, comp_W >= 7
+//      (since 4-sets hit r and <=3-sets have weight <= 3) => LP <= 10/7 = 1.428571 < 13/9.
+//
+// 1. Non-star 4-set families (|F_4| >= 3 and intersection of all 4-sets is empty):
+//    Since |A u B| <= 7 for all A, B in F_4, we have |A n B| = 8 - |A u B| >= 1.
+//    Partition by m_min = min_{A != B in F_4} |A n B| in {3, 2, 1}:
+//
+//    (a) m_min = 3  [Seed 1: Case3_0134, min_inter4=3, forbid_u4=10]:
+//        Pick E1={0,1,2,3}, E2={0,1,2,4}. Non-star gives E3 in F_4 missing at least one of
+//        {0,1,2} (WLOG missing 2). Then |E3 n E1|=3 and |E3 n E2|=3 uniquely force
+//        E3 = {0,1,3,4}.
+//
+//    (b) m_min = 2  [Seeds 2-4: Case2A_2345, Case2Bi_1246, Case2Bii_1234, min_inter4=2]:
+//        Pick E1={0,1,2,3}, E2={0,1,4,5}. Non-star gives E3 missing at least one of {0,1}
+//        (WLOG missing 0). Let a=|E3 n {1}|, b=|E3 n {2,3}|, c=|E3 n {4,5}|, d=|E3 n {6..10}|
+//        with a+b>=2, a+c>=2, a+b+c+d=4:
+//          - a=0 => b=2, c=2, d=0 => E3 = {2,3,4,5}  (Case2A_2345).
+//          - a=1 => b>=1, c>=1, b+c+d=3; by {2,3}<->{4,5} symmetry:
+//              (b,c,d)=(1,1,1) => WLOG E3 = {1,2,4,6} (Case2Bi_1246);
+//              (b,c,d)=(2,1,0) => WLOG E3 = {1,2,3,4} (Case2Bii_1234).
+//
+//    (c) m_min = 1  [Seeds 5-12: Case1A_* (5 orbits), Case1B_1247, Case1C_1245, Case1D_1234]:
+//        Pick E1={0,1,2,3}, E2={0,4,5,6} (E1 n E2 = {0}). Non-star gives E3 missing 0, so
+//        E1 n E2 n E3 = empty. Define M = max{|A u B u C| : A,B,C in F_4, A n B n C = empty}.
+//        By r_3 <= 9, M <= 9; and |E1 u E2 u E3| = 7 + |E3 n {7..10}| >= 7, so M in {9, 8, 7}.
+//        (Note: any triple A,B,C in F_4 with A n B n C = empty and |A u B u C| >= 8 must have
+//        at least one pair with intersection 1, since pairwise intersections >=2 force
+//        |A u B u C| <= 12 - 6 = 6. Hence can_add()'s forbid_u4 threshold cleanly excludes
+//        higher-M cases without missing any subcase.)
+//          - M = 9 (|E3 n {7..10}| = 2 => b=1, c=1): WLOG E3 = {1,4,7,8} (forbid_u4=10).
+//            Because E1 u E2 u E3 = {0..8} (size 9), |U_4| <= 10 forbids ANY edge (4-, 3-,
+//            or 2-set) from containing BOTH {9,10}. If NO 4-set touches {9,10}, weight
+//            W = (3^9, 6^2) (S=39) gives W(E) <= 12 (comp_W >= 27) for all allowed edges,
+//            certifying LP <= 39/27 = 13/9 < P/Q. Thus >=1 of the 102 valid 4-sets touching
+//            {9,10} must belong to F_4. Under Aut({E1,E2,E3}) (order 96 = S_3 x (C_2)^4),
+//            all 102 valid 4-sets partition into EXACTLY 5 orbits (2+12+16+24+48 = 102,
+//            runtime-asserted in main()):
+//              Orbit 1 (size  2): {0,1,4,9}  (Case1A_0149)
+//              Orbit 2 (size 12): {0,1,2,9}  (Case1A_0129, forbids Orbit 1)
+//              Orbit 3 (size 16): {2,5,7,9}  (Case1A_2579, forbids Orbits 1..2)
+//              Orbit 4 (size 24): {0,2,4,9}  (Case1A_0249, forbids Orbits 1..3)
+//              Orbit 5 (size 48): {1,2,5,9}  (Case1A_1259, forbids Orbits 1..4)
+//          - M = 8 (|E3 n {7..10}| = 1 => {b,c}={2,1}): WLOG E3 = {1,2,4,7}
+//            (Case1B_1247, forbid_u4=9 forbids all M>=9 triples).
+//          - M = 7 (|E3 n {7..10}| = 0 => (b,c) in {(2,2), (3,1)}):
+//              (2,2) => WLOG E3 = {1,2,4,5} (Case1C_1245, forbid_u4=8);
+//              (3,1) => WLOG E3 = {1,2,3,4} (Case1D_1234, forbid_u4=8).
+// ============================================================================
 
 #include <algorithm>
 #include <array>

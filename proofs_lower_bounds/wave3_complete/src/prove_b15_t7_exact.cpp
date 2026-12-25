@@ -1,23 +1,74 @@
 // ============================================================================
 // Exact 64-Bit Integer-Certified b=15, t=7, max|E|<=3 Prover (24-Thread)
-// Targets:
-//   - P/Q = 1235/1000 (< 21/17 = 1.235294 < 31/25 = 1.240000):
-//       proves C(21,17,7)=16 (EXACT OPT!) and C(31,25,7)>=16!
-//   - P/Q = 1227/1000 (< 27/22 = 1.227273):
-//       proves C(27,22,7)=16 (EXACT OPT!) + cascade C(28,23,8)!
+// Targets (Theorem W3-5):
+//   C(21,17,7)=16 (21/17=1.2353), C(27,22,7)=16 (27/22=1.2273), C(31,25,7)>=16 (31/25=1.24)
+//   Used in Theorem W3-5 with prefix "3K3" at P/Q = 1227/1000 (< 27/22).
 // ============================================================================
-// Union limits: r1<=3, r2<=6, r3<=9, r4<=11, r5<=12, r6<=13, r7<=14.
-// Exhaustive S_15 decomposition (all non-listed cases 1-line proved):
-//   - No triples (<=15/13), Star (<=14/12), Case3 (<=41/35), Case2B (<=25/21), Case2A (<=24/20)
-//   - Case 2-disj (no 3 disjoint triples, E1={0,1,2}, E2={3,4,5}, nu(G_R^proj)<=3 on |R|=9):
-//       4/7 Tutte-Berge types have LP <= 11/9 = 1.2222 < 1.227 (DEAD AT ROOT!)
-//       K5+K3+K1 & hub+2K3+2K1 have 5k >= 4v + 2 (85<86 for (21,17), 125<126 for (31,25), tie for (27,22))
-//       3*K3 ({6,7,8},{9,10,11},{12,13,14}): 3 exact sub-orbits (3K3_no9_14, 3K3_0_910, 3K3_3_910)!
-//   - Case 3-disj (E1={0,1,2}, E2={3,4,5}, E3={6,7,8}, |R|=6, r5<=12 => nu(G_R^proj)<=1):
-//       Star(9): 5k >= 4v + 3 (85<87, 110<111, 125<127 -> DEAD IN 1 LINE FOR ALL THREE!)
-//       K3+3K1 ({9,10,11} triangle, {12,13,14} independent):
-//         Since {12,13,14} has no pairs, <=1 of {12,13,14} in supp3 => LP <= 34/28 = 1.2143 < 1.227!
-//         Thus >=2 of {12,13,14} have triples (WLOG 12 & 13) => 11 exact orbits (6 in 3DA + 5 in 3DB)!
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([15], F) with |E| <= 3, |U_4| <= 11, |U_5| <= 12,
+//   |U_6| <= 13, |U_7| <= 14 (plus |U_3| <= 8 whenever forbid_3disj=true, which is exact
+//   for forbidding 3 pairwise disjoint triples).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover is multi-threaded (24 worker threads pulling from a depth-2 frontier pool).
+//   Auditors should assume reported node counts (and survivor output ordering if any)
+//   may vary with thread count, scheduling, compiler, and libm floating-point behavior.
+//   Mathematical soundness and the certified 0-survivor verdict are strictly invariant.
+//
+// Role in Theorem W3-5:
+//   Theorem W3-5 invokes this prover specifically with the "3K3" prefix at 1227/1000
+//   (`./prove_b15_t7_exact 1227 1000 surv.txt 3K3`), certifying Case 2-disj 3*K3 in ~0.3s.
+//   Case 3-disj K3+3K1 is certified faster and analytically/exactly inside verify_all_wave3.py
+//   Check 5 (complementary slackness + exact profile/bin-packing proofs for all 3 targets).
+//   The 11 optional 3DA/3DB tasks remain in tasks[] for completeness/independent LP testing.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE SEED DECOMPOSITION OF b=15, t=7 IS 100% EXHAUSTIVE
+// ============================================================================
+// Classify every valid H = ([15], F) by the maximum number k_disj of pairwise disjoint triples.
+// Because |U_4| <= 11, k_disj >= 4 is IMPOSSIBLE (4 disjoint triples have union size 12 > 11)!
+// Thus k_disj in {0, 1, 2, 3}:
+//
+// 0-1. k_disj <= 1 (analytic 1-line exclusions, all strictly < 1227/1000):
+//      - No triples: LP <= 15/13 = 1.1538.
+//      - Star of triples: LP <= 14/12 = 1.1667.
+//      - Non-star pairwise intersecting triples (Prop 2.5):
+//          * K_4^(3) (all 2-intersecting): W=(2^4,3^11) => LP <= 41/35 = 1.1714.
+//          * 1-intersecting (Case 2B / Case 2A): W=(1^6,2^9) => LP <= 24/20 = 6/5 = 1.2000.
+//
+// 2. k_disj = 2 (E1={0,1,2}, E2={3,4,5}, NO 3 disjoint triples => |U_3|<=8; R={6..14}, |R|=9):
+//    By |U_3|<=8, |F n R| <= 2. By |U_6|<=13, 4 disjoint pairs in R plus E1, E2 have union
+//    size 6 + 8 = 14 > 13, forcing nu(G_R) <= 3 on |R|=9. By Tutte-Berge (n=9, nu_0=3),
+//    there are EXACTLY 7 inclusion-maximal graphs G_R (verified in verify_all_wave3.py Check 5):
+//      - 4/7 types have exact integer dual LP <= 11/9 = 1.2222 < 1227/1000 (dead at root).
+//      - 2/7 types (K_5+K_3+K_1 and hub+2K_3+2K_1) satisfy forced-edge bound 5k >= 4v + 2,
+//        which directly refutes (21,17) [85<86] and (31,25) [125<126], and ties (27,22)
+//        where odd missing-degree d=5 forces odd degree sums 5*5=25, 3*5=15 (contradiction).
+//      - Remaining 1/7 type: 3*K3 = {6,7,8} + {9,10,11} + {12,13,14} [Tasks 1-3: "3K3" prefix]:
+//        (a) Why some triple has 2 verts in R (WLOG {0,6,7}): if NO triple had 2 verts in R,
+//            W = (1^6, 2^9) (S=24) gives W(E) <= 4 for all allowed edges (triples have <=1 in R;
+//            pairs have <=2 in R), so LP <= 24/20 = 6/5 = 1.2000 < 1227/1000. Under
+//            Aut = (S_3 wr S_2) x (S_3 wr S_3), all 6*9 = 54 such triples form 1 orbit: {0,6,7}.
+//        (b) Given E1={0,1,2}, E2={3,4,5}, T3={0,6,7}, split on triples {x,u,v} with {u,v} in
+//            {9,10,11} u {12,13,14} (mask9_14) and x in {0..5}:
+//              * CRITICAL: x in {1, 2} is FORBIDDEN because {0,6,7}, {3,4,5}, and {x,u,v}
+//                would be 3 PAIRWISE DISJOINT TRIPLES (union size 9 > 8 = r_3, forbid_3disj)!
+//              * [Task 1: 3K3_no9_14]: ZERO triples with 2 verts in {9..14}.
+//              * [Task 2: 3K3_0_910]:  >=1 triple with x=0 and {u,v} in {9..14} (1 orbit: {0,9,10}).
+//              * [Task 3: 3K3_3_910]:  ZERO triples with x=0 and {u,v} in {9..14}, >=1 with
+//                x in {3,4,5} (1 orbit under S_3 on {3,4,5} and S_3 wr S_2 on {9..14}: {3,9,10}).
+//
+// 3. k_disj = 3 (E1={0,1,2}, E2={3,4,5}, E3={6,7,8}; R={9..14}, |R|=6):
+//    By |U_4|<=11, |F n R| <= 2; by |U_5|<=12, 2 disjoint pairs in R plus E1,E2,E3 have union
+//    size 9 + 4 = 13 > 12, forcing nu(G_R) <= 1 on |R|=6 (2 maximal TB graphs):
+//      - Star(9) = K_1(9) join 5K_1: W=(0^10,1^5) gives 5k >= 4v + 3, killing all 3 targets.
+//      - K3+3K1 = K_3({9,10,11}) + 3K_1({12,13,14}): handled analytically in verify_all_wave3.py
+//        Check 5; also partitioned here into 11 optional LP tasks [Tasks 4-14: 3DA_*, 3DB_*]
+//        since <=1 of {12,13,14} in triples gives W=(2^13, 4^2) => LP <= 34/28 = 1.2143 < 1.227,
+//        forcing >=2 of {12,13,14} in triples (WLOG 12 & 13, 6+5 exact orbits as in b=13,t=6).
+// ============================================================================
 
 #include <algorithm>
 #include <atomic>

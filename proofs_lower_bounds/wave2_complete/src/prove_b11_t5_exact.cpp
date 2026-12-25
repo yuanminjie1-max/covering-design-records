@@ -1,10 +1,80 @@
 // ============================================================================
 // Exact 64-Bit Integer-Certified b=11, t=5, max|E|<=3 Prover
 // Targets: C(24,18,5)=12, C(28,21,5)=12, C(32,24,5)=12 (P/Q=1333/1000)
-//          and C(29,22,5)=12 (P/Q=1318/1000)
+//          and C(29,22,5)=12, C(33,25,5)=12 Case 1 (P/Q=1318/1000)
 // ============================================================================
-// Pure 64-bit integer Weak LP Duality certification (P * comp_W > Q * S) +
-// Exhaustive S_11 orbit decomposition of Case3, Case2A/2B, Case1A (12 subcases), Case1B (23 subcases).
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([11], F) with |E| <= 3, |U_3| <= 8, |U_4| <= 9, |U_5| <= 10.
+//   Valid for any rational threshold P/Q > 25/19 = 1.315789... (checked in main()).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover is multi-threaded (CLI arg 3, default 28 threads; dynamic task pool).
+//   Auditors should assume reported node counts (and survivor output ordering in out_file)
+//   may vary with thread count, scheduling, compiler, and libm floating-point behavior.
+//   Mathematical soundness and the certified survivor set (up to ordering / deduplication)
+//   are strictly invariant across all thread counts and compilers.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE 38 SEED CASES IN main() ARE 100% EXHAUSTIVE
+// ============================================================================
+// Every valid H = ([11], F) with LP(H) >= P/Q > 25/19 falls into one of the following
+// exhaustive cases (up to S_11 symmetry):
+//
+// 0. Trivial 1-line exclusions (no C++ search needed for P/Q > 25/19):
+//    - Zero triples (max|E| <= 2): W = (1^11), S=11, comp_W >= 9 => LP <= 11/9 = 1.2222 < 25/19.
+//    - Star of triples (all share vertex r): W_r=0, W_{i!=r}=1, S=10, comp_W >= 8
+//      => LP <= 10/8 = 1.25 < 25/19.
+//
+// 1. Non-star triple families; split by m_min = min_{A != B in F_3} |A n B| in {2, 1, 0}:
+//
+//    (a) m_min = 2  [Seed 1: Case3_2inter, min_inter3=2]:
+//        Pick any two triples E1={0,1,2}, E2={0,1,3} (min_inter3=2 enforces |A n B| >= 2
+//        for all triples, covering K_4^(3) and all m_min=2 families without further split).
+//
+//    (b) m_min = 1  [Seeds 2-3: Case2A_135, Case2B_123, min_inter3=1]:
+//        Pick E1={0,1,2}, E2={0,3,4} (E1 n E2 = {0}). Non-star gives E3 missing 0, hitting
+//        {1,2} (b>=1), {3,4} (c>=1), and {5..10} (d=3-b-c in {0,1}):
+//          - d=1 (b=1, c=1) => WLOG E3 = {1,3,5} (Case2A_135).
+//          - d=0 ({b,c}={2,1}) => WLOG E3 = {1,2,3} (Case2B_123).
+//
+//    (c) m_min = 0  [Two disjoint triples E1={0,1,2}, E2={3,4,5}; R = {6,7,8,9,10}, |R|=5]:
+//        By |U_3| <= 8, every edge F satisfies |F n R| <= 2. Let G_R be the graph of pairs
+//        F n R (|F n R|=2) on R. By |U_4| <= 9, two disjoint pairs in R together with E1, E2
+//        would have union size 6 + 4 = 10 > 9, so matching number nu(G_R) <= 1.
+//        By the Tutte-Berge theorem on n=5, nu_0=1, there are EXACTLY TWO inclusion-maximal
+//        graphs on R = {6,7,8,9,10}:
+//
+//        (i)  Case 1A: G_R = K_3({6,7,8}) + 2K_1({9,10})  [r_mode=1, 12 subcases]:
+//             No edge has >=2 vertices in R touching {9,10}. If NO triple touches {9,10},
+//             then W = (2^9, 4^2) (S=26) gives W(E) <= 6 (comp_W >= 20) for all allowed edges
+//             (triples avoid {9,10}; pair {9,10} is forbidden by r_mode=1), so LP <= 26/20
+//             = 13/10 = 1.30 < 25/19 < P/Q. Thus >=1 triple touches {9,10}; by 9<->10 symmetry,
+//             WLOG vertex 9 lies in a triple T3 = {a,b,9} with {a,b} subset {0..5} (15 triples).
+//             Under Aut(E1,E2) = S_3 wr S_2 (order 72), those 15 triples form 2 orbits:
+//               - C1A-i (6 subcases): same-block T3 = {0,1,9} (orbit size 6). Split on triples
+//                 {a,b,10} ({a,b} subset {0..5}, 15 total): either none (C1A_019_no10) or one
+//                 of the 5 exact Stab({0,1,9})-orbits on 10 (sum = 15, runtime-asserted) with
+//                 progressive orbit exclusion.
+//               - C1A-ii (6 subcases): zero same-block triples on 9 (forbids all 6 in orb({0,1,9})),
+//                 cross-block T3 = {0,3,9} (orbit size 9). Split on {a,b,10}: either none
+//                 (C1A_039_no10) or one of the 5 exact Stab({0,3,9})-orbits (sum = 15, asserted)
+//                 with progressive orbit exclusion.
+//
+//        (ii) Case 1B: G_R = K_1(6) join 4K_1({7,8,9,10}) [r_mode=2, 23 subcases]:
+//             No edge has >=2 vertices in {7,8,9,10}. If <=2 vertices of {7,8,9,10} appear in
+//             triples (WLOG {9,10} appear in no triple), W = (2^9, 4^2) (S=26) gives W(E) <= 6
+//             for all allowed edges (pair {9,10} forbidden by r_mode=2) => LP <= 13/10 < 25/19.
+//             Thus >=3 (in particular >=2) vertices of {7,8,9,10} lie in triples; by S_4 symmetry
+//             on {7,8,9,10}, WLOG vertices 7 and 8 both lie in triples T7={a,b,7}, T8={c,d,8}
+//             with {a,b}, {c,d} subset {0..6} (C(7,2) = 21 triples each).
+//             Under Aut(E1,E2) fixing 6, the 21 choices for T7 form 3 exact orbits:
+//               {0,1,7} (size 6), {0,3,7} (size 9), {0,6,7} (size 6) [sum=21, asserted].
+//             For each T7 (with progressive orbit exclusion on 7), the 21 choices for T8 form
+//             8 + 7 + 8 = 23 exact Stab(T7)-orbits (each sum=21, asserted) with progressive
+//             orbit exclusion on 8.
+// ============================================================================
 
 #include <algorithm>
 #include <atomic>
@@ -638,7 +708,8 @@ int main(int argc, char** argv) {
     }
 
     // 3. Case 1B (disjoint {0,1,2},{3,4,5}, pairs in R contain 6 -> no edge has >=2 in {7,8,9,10})
-    // WLOG 7, 8, 9 all appear in 3-sets! Split on T7 (3 orbits) and T8 (8+7+8 = 23 sub-orbits)!
+    // Since <=2 of {7,8,9,10} in triples gives LP <= 13/10 < 25/19, WLOG 7 and 8 both appear in 3-sets!
+    // Split on T7 (3 orbits, sum=21) and T8 (8+7+8 = 23 sub-orbits, each sum=21)!
     {
         struct BSpec { const char* tag; uint16_t t7; std::vector<uint16_t> t8s; };
         std::vector<BSpec> bspecs = {

@@ -1,11 +1,42 @@
+// ============================================================================
 // Exact 64-Bit Integer-Certified b=10, t=5, max|E|<=3, r2<=5 Prover
-// Target: C(33, 25, 5) >= 11 (v/k = 33/25 = 1.320000; pure Schonheim r1..r5!)
-// Union limits: r1<=3, r2<=5 (all triples pairwise intersect!), r3<=7, r4<=8, r5<=9.
-// Exhaustive S_10 decomposition:
-//   - No triples: LP <= 10/8 = 1.25 < 1.32
-//   - Star of triples: LP <= 9/7 = 1.2857 < 1.32
-//   - Case 3 (all 2-intersecting, non-star => supp<=4): LP <= 26/20 = 1.30 < 1.32
-//   - Case 2B ({0,1,2}, {0,3,4}, {1,2,3}) & Case 2A ({0,1,2}, {0,3,4}, {1,3,5})
+// Target: Independent certification of C(33, 25, 5) >= 11 (v/k = 33/25 = 1.32; P/Q = 1319/1000)
+// ============================================================================
+// Regime & Enforced Constraints:
+//   Complement hypergraph H = ([10], F) with |E| <= 3, |U_2| <= 5, |U_3| <= 7, |U_4| <= 8,
+//   |U_5| <= 9 (from pure Schonheim bounds on C(33,25,5) at b=10).
+//   Valid for any rational threshold P/Q > 13/10 = 1.30 (specifically 1319/1000).
+//   All pruning & clause branching uses pure 64-bit integer Weak LP Duality:
+//     P * comp_W(E) > Q * S   (zero floating-point trust; MWU is an untrusted proposal oracle).
+//
+// Threading & Reproducibility Contract:
+//   This prover executes sequentially (single-threaded). Reported node counts may still vary
+//   across compilers and libm due to floating-point MWU proposals, while mathematical soundness
+//   and the certified 0-survivor verdict are strictly invariant.
+//
+// ============================================================================
+// AUDIT GUIDE: WHY THE 2 SEED CASES IN main() ARE 100% EXHAUSTIVE
+// ============================================================================
+// Because |U_2| <= 5, EVERY pair of triples A, B in F_3 satisfies |A n B| = 6 - |A u B| >= 1
+// (no two disjoint triples can exist!). Hence every valid H = ([10], F) with LP(H) >= P/Q > 1.30
+// falls into one of the following exhaustive cases (up to S_10 symmetry):
+//
+// 0. Trivial 1-line exclusions (no C++ search needed for P/Q > 13/10 = 1.30):
+//    - Zero triples (max|E| <= 2): W = (1^10), S=10, comp_W >= 8 => LP <= 10/8 = 1.25 < P/Q.
+//    - Star of triples (all share vertex r): W_r=0, W_{i!=r}=1, S=9, comp_W >= 7
+//      => LP <= 9/7 = 1.2857 < P/Q.
+//    - Case 3 (all triples pairwise intersect in 2 vertices, non-star => all triples lie in
+//      a single 4-set U, i.e., K_4^(3)): W = (2^4, 3^6), S=26, W(E) <= 6 (comp_W >= 20)
+//      => LP <= 26/20 = 13/10 = 1.30 < P/Q.
+//
+// 1. Pairwise intersecting non-star triples with some 1-intersection [2 Seeds in main()]:
+//    Pick E1={0,1,2}, E2={0,3,4} (E1 n E2 = {0}). Non-star gives E3 missing 0, hitting
+//    {1,2} (b>=1), {3,4} (c>=1), and {5..9} (d = 3 - b - c in {0, 1}):
+//      - [Seed 1: Case2B] d=0 ({b,c}={2,1}) => WLOG E3 = {1,2,3}.
+//      - [Seed 2: Case2A] d=1 (b=1, c=1)    => WLOG E3 = {1,3,5}.
+//    Note: can_add() enforces |U_2|<=5 on every candidate edge, which automatically guarantees
+//    all triples remain pairwise intersecting throughout the search.
+// ============================================================================
 
 #include <algorithm>
 #include <chrono>

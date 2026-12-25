@@ -9,14 +9,14 @@
 
 ## Abstract
 
-We establish **14 brand-new exact covering numbers** spanning every strength $`t \in \{4, 5, 6, 7, 8\}`$, together with **48 additional net-new lower bounds** (**62 net-new world records total** strictly beyond LJCR 2026 and `arXiv:2610.31696`), plus new infinite exact covering families. Every proof combines elementary combinatorics (Tutte–Berge maximal matching theory, parity obstructions, and complementary slackness) with **pure 64-bit integer-certified Weak LP Duality clause branching** (`P * comp_W > Q * S`, zero floating-point trust), exact rational dual verification, and exact integer linear programming (HiGHS) over all surviving extremal hypergraphs. Every theorem is accompanied by explicit, independently verified 1-based positive-control coverings confirming sharpness.
+We establish **14 brand-new exact covering numbers** spanning every strength $`t \in \{4, 5, 6, 7, 8\}`$, together with **48 additional net-new lower bounds** (**62 net-new world records total** strictly beyond LJCR 2026 and `arXiv:2610.31696`), plus new infinite exact covering families. Every proof combines elementary combinatorics (Tutte–Berge maximal matching theory, parity obstructions, and complementary slackness) with **pure 64-bit integer-certified Weak LP Duality clause branching** (`P * comp_W > Q * S`, zero floating-point trust), exact integer dual verification (`fractions.Fraction`), and exact integer linear programming (HiGHS) over all surviving extremal hypergraphs. Every theorem is accompanied by explicit, verified 1-based positive-control coverings confirming exact sharpness at $`b=11, t=4`$ ($`37/25`$) and near-sharp tightness across $`t \in \{5, 6, 7\}`$.
 
-| Theorem | Regime | Sharp Fractional Ceiling (Positive Control) | New Exact Covering Numbers | Net-New Cells (Direct + Cascade) |
+| Theorem | Regime | Certified LP Upper Bound / Positive Control | New Exact Covering Numbers | Net-New Cells (Direct + Cascade) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Theorem 1** | $`b=11, t=4, d_{\min} \ge 7`$ | $`37/25 = 1.48`$ (`C(37,25,4)=11`) | **6**: `C(22,15,4)=12` *(1996 open)*, `C(24,16,4)=12`, `C(27,18,4)=12`, `C(28,19,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12` | **37** (9 direct + 28 cascade) |
-| **Theorem 2** | $`b=11, t=5, d_{\min} \ge 8`$ | $`25/19 \approx 1.3158`$ (`C(25,19,5)=11`) | **4**: `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` | **17** (5 direct + 12 cascade) |
-| **Theorem 3** | $`b=13, t=6`$ | $`5/4 = 1.25`$ (`C(15,12,6)=13`, $`\max \lvert E \rvert \le 3`$) | **2**: `C(24,19,6)=14`, `C(28,22,6)=14` | **6** (2 direct + 4 cascade) |
-| **Theorem 4** | $`b=14, t=7 \to t=8`$ | $`17/14 \approx 1.2143`$ (`C(34,28,7)=14`) | **2**: `C(22,18,7)=15`, `C(23,19,8)=19` | **2** (1 direct + 1 cascade) |
+| **Theorem 1** | $`b=11, t=4, d_{\min} \ge 7`$ | **Sharp** $`\le 37/25 = 1.48`$ (`C(37,25,4)=11` attains $`37/25`$) | **6**: `C(22,15,4)=12` *(1996 open)*, `C(24,16,4)=12`, `C(27,18,4)=12`, `C(28,19,4)=12`, `C(34,23,4)=12`, `C(36,24,4)=12` | **37** (9 direct + 28 cascade) |
+| **Theorem 2** | $`b=11, t=5, d_{\min} \ge 8`$ | $`< 1318/1000`$ (positive control `C(25,19,5)=11` attains $`25/19 \approx 1.3158`$) | **4**: `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` | **17** (5 direct + 12 cascade) |
+| **Theorem 3** | $`b=13, t=6`$ | $`< 1263/1000`$ (positive control `C(15,12,6)=13` attains $`5/4 = 1.25`$) | **2**: `C(24,19,6)=14`, `C(28,22,6)=14` | **6** (2 direct + 4 cascade) |
+| **Theorem 4** | $`b=14, t=7 \to t=8`$ | $`< 1221/1000`$ + exact `T2` (positive control `C(34,28,7)=14` attains $`17/14 \approx 1.2143`$) | **2**: `C(22,18,7)=15`, `C(23,19,8)=19` | **2** (1 direct + 1 cascade) |
 | **Total** | **$`t \in \{4,5,6,7,8\}`$** | **All 6 positive controls verified 100%** | **14 Brand-New Exact Optima** | **62 Net-New World Records** |
 
 ---
@@ -102,7 +102,7 @@ Every branch-and-bound decision in our C++ provers uses floating-point Multiplic
 
 ---
 
-## 3. Theorem 2: Sharp Ceiling $`25/19`$ for $`b = 11, t = 5`$ (17 Net-New Records)
+## 3. Theorem 2: Certified Ceiling $`1318/1000`$ for $`b = 11, t = 5`$ (17 Net-New Records)
 
 ### Lemma 2.1 ($`b = 7, t = 4, \max |E| \le 2`$ Exhaustive Tutte–Berge Bound)
 
@@ -116,12 +116,12 @@ Every branch-and-bound decision in our C++ provers uses floating-point Multiplic
 
 1. **Exact Computational Certification (`src/prove_b11_t5_exact.cpp`):** Decomposing exhaustively into `Case3`, `Case2A`, `Case2B`, `Case1A` (12 orbits; note zero triples on $`\{9,10\}`$ gives explicit dual $`W=(2^9,4^2) \implies \mathrm{LP} \le 13/10`$), and `Case1B` (23 orbits; note $`\le 1`$ vertex of $`\{7,8,9,10\}`$ in triples gives explicit dual $`W=(2^8,4^3) \implies \mathrm{LP} \le 14/11`$):
    - At $`P/Q = 1333/1000`$: **8,564,351 nodes**, `fb = 0`, **0 survivors** (`44.747s`, `logs/run_b11_t5_1333.log`).
-   - At $`P/Q = 1318/1000`$: **29,870,323 nodes**, `fb = 0`, **15 survivors** (`131.922s`, `logs/run_b11_t5_1318.log`). Independent exact integer duals (`verify_all_wave2.py` Check 2) and HiGHS LP/MILP confirm **global max LP $`\le 101/77 \approx 1.311688 < 25/19 \approx 1.315789 < 1.318`$** and $`\max v(k=22) = 28 < 29`$ across all 15 survivors (all harmless MWU false positives).
+   - At $`P/Q = 1318/1000`$: **29,870,323 nodes**, `fb = 0`, **15 survivors** (`131.922s`, `logs/run_b11_t5_1318.log`). Exact integer duals (`verify_all_wave2.py` Check 2) and HiGHS MILP confirm that **every one of the 15 survivors satisfies $`\mathrm{LP} \le 101/77 \approx 1.311688 < 1318/1000`$** (all harmless MWU false positives) and $`\max v(k=22) = 28 < 29`$. Thus **every valid hypergraph in this class strictly satisfies $`\mathrm{LP}(\mathcal{H}) < 1318/1000`$**.
 2. **Consequences:** Combined with Lemma 2.1 and pure Schönheim ($`r = 2..5`$):
-   - **Infinite exact families:** $`C(4n, 3n, 5) \ge 12`$ ($`\forall n \ge 2`$), hence **$C(16m, 12m, 5) = 12$** and **$C(20m, 15m, 5) = 12$** ($`\forall m \ge 1`$).
-   - **4 brand-new exact covering numbers:** `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12`.
+   - **Infinite exact families:** $`C(4n, 3n, 5) \ge 12`$ ($`\forall n \ge 2`$, since $`4/3 > 1318/1000`$), hence **$C(16m, 12m, 5) = 12$** and **$C(20m, 15m, 5) = 12$** ($`\forall m \ge 1`$).
+   - **4 brand-new exact covering numbers:** `C(24,18,5)=12`, `C(28,21,5)=12`, `C(29,22,5)=12`, `C(32,24,5)=12` (all with $`v/k \ge 29/22 \approx 1.31818 > 1318/1000`$).
    - **13 additional improved lower bounds** (1 direct `C(31,23,5): 11 -> 12` + 12 upward cascades across $`t \in \{6,7,8\}`$), totaling **17 net-new cells**.
-3. **Sharp Positive Control:** `positive_controls/positive_control_C_25_19_5_b11.txt` (from $`K_4^{(3)} \sqcup K_4^{(3)} \sqcup K_3`$ with multiplicities $`2, 2, 3`$) achieves ratio $`25/19 \approx 1.315789`$ and covers all 53,130 5-subsets (verified by Python and standalone C++ `verify_cover.exe`).
+3. **Near-Sharp Positive Control:** `positive_controls/positive_control_C_25_19_5_b11.txt` (from $`K_4^{(3)} \sqcup K_4^{(3)} \sqcup K_3`$ with multiplicities $`2, 2, 3`$) achieves ratio $`25/19 \approx 1.315789`$ (within $`0.0023`$ of the certified upper bound $`1318/1000`$; exact optimality of $`25/19`$ on the open gap $`(25/19, 1318/1000)`$ is not claimed) and covers all 53,130 5-subsets (verified by Python and standalone C++ `verify_cover.exe`).
 
 ---
 
@@ -171,8 +171,8 @@ Suppose a 14-block $`(22, 18, 7)`$-covering design exists. By Lemma 4.1 ($`|E| \
 1. Zero triples ($`\mathrm{LP} \le 14/12 = 7/6`$), star of triples ($`\mathrm{LP} \le 13/11`$), and all 2-intersecting non-star triples ($`s \le 4 \implies \mathrm{LP} \le 38/32 = 19/16`$) all satisfy $`\mathrm{LP} < 11/9 = 22/18`$.
 2. `Case2B` (`1 node`, `0.000s`), `Case2A` (`15 nodes`, `0.002s`), and `Case1_T4_hub67` (`1 node`, `0.001s`) are certified $`< 1221/1000 < 11/9`$ by `src/prove_b14_t7_exact.cpp` (`logs/run_b14_t7_case2_T4.log`).
 3. In `Case 1` ($`E_1=\{0,1,2\}, E_2=\{3,4,5\}`$, $`|R|=8`$, $`|F \cap R| \le 2`$ by $`|U_3| \le 8`$, $`\nu(G_R^{\text{proj}}) \le 2`$ by $`|U_5| \le 11`$), the remaining 3 Tutte–Berge types on $`|R|=8`$ resolve completely:
-   - **`T1: K5+3K1`** with $`W = (0^6, 1^5, 2^3)`$ ($`S=11`$, $`\mathrm{comp}_W(E_1)=\mathrm{comp}_W(E_2)=11`$, others $`\ge 9`$): $`11 \times 18 = 198 \ge 11 + 11 + 20 \times 9 = 202`$, **contradiction**.
-   - **`T3: hub6+K3+4K1`** with $`W = (0^7, 1^3, 2^4)`$ ($`S=11`$, $`\mathrm{comp}_W(E_1)=\mathrm{comp}_W(E_2)=11`$, others $`\ge 9`$): $`198 \ge 202`$, **contradiction**.
+   - **`T1: K5+3K1`** with $`W = (0^6, 1^5, 2^3)`$ ($`S=11`$, $`\mathrm{comp}_W(E_1)=\mathrm{comp}_W(E_2)=11`$, others $`\ge 9`$): requires $`11 \times 18 = 198 \ge 11 + 11 + 20 \times 9 = 202`$, **contradiction** ($`198 < 202`$).
+   - **`T3: hub6+K3+4K1`** with $`W = (0^7, 1^3, 2^4)`$ ($`S=11`$, $`\mathrm{comp}_W(E_1)=\mathrm{comp}_W(E_2)=11`$, others $`\ge 9`$): requires $`198 \ge 202`$, **contradiction** ($`198 < 202`$).
    - **`T2: K3+K3+2K1`** with $`W = (0^6, 1^6, 2^2)`$ ($`S=10`$, $`\mathrm{comp}_W(E_1)=\mathrm{comp}_W(E_2)=10`$, others $`\ge 8`$): exact tie $`10 \times 18 = 180 = 10 + 10 + 20 \times 8`$. Complementary slackness forces $`E_1, E_2`$ with multiplicity 1 and 20 remaining points: 4 on $`\{12\}`$, 4 on $`\{13\}`$, 6 on $`\{6,7,8\}`$ (2 per pair), and 6 on $`\{9,10,11\}`$ (2 per pair), with every vertex of $`\{0,\dots,5\}`$ having degree exactly 3 across the 20 points. Under the exact order-72 automorphism group $`\mathrm{Aut}(E_1, E_2) = S_3 \wr S_2`$, all valid 4-tuples on $`\{12\}`$ reduce to **371 canonical orbits**. Exhaustive exact C++ search (`src/prove_b14_t7_T2.cpp`, `logs/run_b14_t7_T2.log`) visits **66,566,039 nodes** in **14.110s** and finds **0 solutions**.
 4. Therefore **`C(22, 18, 7) = 15`** (matching LJCR UB = 15), and upward Schönheim immediately forces
 
@@ -182,14 +182,14 @@ $$
 
 proving **`C(23, 19, 8) = 19`**. $`\square`$
 
-5. **Sharp Positive Controls:** `positive_control_C_30_25_7_b14.txt` (2,035,800/2,035,800 7-subsets) and `positive_control_C_34_28_7_b14.txt` ($`K_4^{(3)} \sqcup K_4^{(3)} \sqcup K_3 \sqcup K_3`$, ratio $`17/14 \approx 1.2143`$, 5,379,616/5,379,616 7-subsets) verify sharpness.
+5. **Positive Controls:** `positive_control_C_30_25_7_b14.txt` (2,035,800/2,035,800 7-subsets) and `positive_control_C_34_28_7_b14.txt` ($`K_4^{(3)} \sqcup K_4^{(3)} \sqcup K_3 \sqcup K_3`$, ratio $`17/14 \approx 1.2143`$, within $`0.0068`$ of $`1221/1000`$, 5,379,616/5,379,616 7-subsets) demonstrate near-sharp tightness of the regime.
 
 ---
 
 ## 6. Reproducibility
 
-Run the full independent verification suite (~5 seconds; requires Python 3 + `numpy` + `scipy`):
+Run the full self-contained verification suite (~5 seconds; requires Python 3 + `numpy` + `scipy`):
 ```bash
 python verify_all_wave2.py
 ```
-All C++11/14 provers compile with zero external dependencies (`g++ -O3 -std=c++14 -pthread ...`). Complete machine-readable tables of all 62 net-new world records are provided in `results_table.tsv` and `results_summary.json`.
+All C++11/14 provers compile with zero external dependencies (`g++ -O3 -std=c++14 -Wall -Wextra -pthread ...`), and each source file begins with a self-contained **Audit Guide** header documenting why its seed cases (together with the 1-line analytic bounds) are 100% exhaustive. For all threaded provers, auditors should assume reported node counts and survivor output ordering may vary with thread count, scheduling, compiler, and `libm` floating-point behavior; mathematical soundness and the certified survivor set / `0`-survivor verdicts are strictly invariant under pure 64-bit integer Weak LP Duality (`P * comp_W(E) > Q * S`). Complete machine-readable tables of all 62 net-new world records are provided in `results_table.tsv` and `results_summary.json`.
